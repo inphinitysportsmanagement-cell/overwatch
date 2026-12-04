@@ -625,6 +625,7 @@
   </div>
 </header>
 <div class="navrow"><div class="wrap navwrap"><nav class="desks" id="desks" aria-label="Sections"></nav>
+  <div class="acct-wrap" id="acctSlot"></div>
   <div class="theme-sw" role="group" aria-label="Colour mode"><button data-theme-set="light" title="Light">☀</button><button data-theme-set="grey" title="Grey">◐</button><button data-theme-set="dark" title="Dark">☾</button></div></div></div>
 <div class="subbar"><div class="wrap"><div class="chips" id="chips"></div></div></div>
 <div class="ticker"><div class="ticker-label">MARKETS</div><div class="ticker-track" id="tickerTrack"></div></div>
@@ -656,7 +657,7 @@
     <div class="brand"><span class="wm"><b>JNMC</b><small>Jewish Network for Media Correctness</small></span></div>
     <div id="built"></div>
     <div class="srcs" id="srcs"></div>
-    <p>Outlet ratings come from AllSides, or Media Bias/Fact Check where AllSides has none. Every Side notes are written by AI from headlines and summaries only. Always read the originals.</p>
+    <p>Outlet ratings come from AllSides, or Media Bias/Fact Check where AllSides has none. Every Side notes are written by AI from headlines and summaries only. Always read the originals. <a href="privacy.html" style="text-decoration:underline">Privacy</a></p>
   </div>
 </footer>
 <div class="toast" id="toast"></div>
@@ -664,6 +665,7 @@
 <div class="reader" id="reader" role="dialog" aria-modal="true" aria-label="Article reader"></div>
 
 <script src="scanner.js"></script>
+<script type="module" src="account.js"></script>
 <script>
 const has = (...tags) => a => tags.some(t => a.tags.includes(t));
 const DESKS = [
@@ -1583,8 +1585,9 @@ document.addEventListener('click', e => {
   const th = e.target.closest('[data-theme-set]');
   if (th) return setTheme(th.dataset.themeSet);
   const chk = e.target.closest('[data-check]');
-  if (chk) { e.preventDefault(); openReader(chk.dataset.check); return; }
+  if (chk) { e.preventDefault(); window.jnmcLogRead?.(byLink.get(chk.dataset.check)); openReader(chk.dataset.check); return; }
   const rd = e.target.closest('a[data-read]');
+  if (rd) window.jnmcLogRead?.(byLink.get(rd.getAttribute('href')));
   if (rd && !e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0 && openReader(rd.getAttribute('href'))) { e.preventDefault(); return; }
   const fr = e.target.closest('[data-frame]');
   if (fr) { fr.closest('.v-article').innerHTML = `<iframe src="${esc(fr.dataset.frame)}" title="Article" referrerpolicy="no-referrer-when-downgrade"></iframe>`; return; }
