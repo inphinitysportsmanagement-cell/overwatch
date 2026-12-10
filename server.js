@@ -1,4 +1,4 @@
-// JNMC (Jewish Network for Media Correctness): Israel news, bias checks & odds. Zero dependencies.
+// JNMC: all-news site — every story from every side, coverage gaps, odds & markets. Zero dependencies.
 //   node server.js          → local site on :7811, rebuilds each edition automatically
 //   node server.js --build  → build public/edition.json once and exit (used by the GitHub Action)
 // Editions run 3x a day (06:00, 12:00, 18:00 in the TZ the process runs in — Israel time in CI).
@@ -6,7 +6,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const { buildSpinChecks } = require('./spin');
+const { buildSpinChecks, coverageMap } = require('./spin');
 const { chatJSON, aiAvailable, aiCanJudgeSide, setAIDeadline } = require('./ai');
 
 const PORT = process.env.PORT || 7811;
@@ -20,95 +20,141 @@ const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 Chro
 // 7-point horseshoe for outlets those raters flag as strongly one-sided or questionable.
 // rated: who the rating comes from, shown to readers.
 // paywall: most articles need a subscription; marked on the site and ranked a little lower.
-// desk 'compare' = outlets used only for Spin Check, not shown in the main feed.
+// desk: the section an outlet's stories fall back to. 'compare' = far-end outlets used only for side-by-side
+// comparisons, never in the main feed. No lean = not rated (trade press, OSINT): shown, but not compared.
 const SOURCES = [
-  // Israel & Middle East
-  { name: 'Times of Israel', desk: 'israel', lean: 'center', rated: 'AllSides', url: 'https://www.timesofisrael.com/feed/', gnews: 'www.timesofisrael.com' },
-  { name: 'Jerusalem Post', desk: 'israel', lean: 'center', rated: 'AllSides', url: 'https://www.jpost.com/rss/rssfeedsfrontpage.aspx' },
-  { name: 'JNS', desk: 'israel', lean: 'lean right', rated: 'Media Bias/Fact Check', url: 'https://www.jns.org/feed/' },
-  { name: 'Israel National News', desk: 'israel', lean: 'lean right', rated: 'Media Bias/Fact Check', url: 'https://www.israelnationalnews.com/Rss.aspx' },
-  { name: 'Jewish Insider', desk: 'israel', lean: 'center', rated: 'AllSides', url: 'https://www.jewishinsider.com/feed/' },
-  { name: 'Ynet News', desk: 'israel', lean: 'lean left', rated: 'Media Bias/Fact Check', url: 'https://www.ynetnews.com/Integration/StoryRss3089.xml' },
-  // US politics (right of center)
+  // ---- World (Israel stays a first-class topic with its own tab) ----
+  { name: 'Times of Israel', desk: 'world', lean: 'center', rated: 'AllSides', url: 'https://www.timesofisrael.com/feed/', gnews: 'www.timesofisrael.com' },
+  { name: 'Jerusalem Post', desk: 'world', lean: 'center', rated: 'AllSides', url: 'https://www.jpost.com/rss/rssfeedsfrontpage.aspx' },
+  { name: 'JNS', desk: 'world', lean: 'lean right', rated: 'Media Bias/Fact Check', url: 'https://www.jns.org/feed/' },
+  { name: 'Israel National News', desk: 'world', lean: 'lean right', rated: 'Media Bias/Fact Check', url: 'https://www.israelnationalnews.com/Rss.aspx' },
+  { name: 'Jewish Insider', desk: 'world', lean: 'center', rated: 'AllSides', url: 'https://www.jewishinsider.com/feed/' },
+  { name: 'Ynet News', desk: 'world', lean: 'lean left', rated: 'Media Bias/Fact Check', url: 'https://www.ynetnews.com/Integration/StoryRss3089.xml' },
+  { name: 'BBC', desk: 'world', lean: 'center', rated: 'AllSides', also: ['bbc.com'], url: 'https://feeds.bbci.co.uk/news/world/rss.xml' },
+  { name: 'Al Jazeera', desk: 'world', lean: 'lean left', rated: 'AllSides', url: 'https://www.aljazeera.com/xml/rss/all.xml' },
+  { name: 'The Guardian', desk: 'world', lean: 'left', rated: 'AllSides', url: 'https://www.theguardian.com/world/rss' },
+  { name: 'Los Angeles Times', desk: 'world', lean: 'lean left', rated: 'AllSides', url: 'https://www.latimes.com/world-nation/rss2.0.xml' },
+  { name: 'Washington Times', desk: 'world', lean: 'lean right', rated: 'AllSides', url: 'https://www.washingtontimes.com/rss/headlines/news/' },
+  { name: 'Haaretz', desk: 'world', lean: 'lean left', rated: 'Media Bias/Fact Check', paywall: true, url: 'https://www.haaretz.com/srv/haaretz-latest-headlines' },
+  { name: '+972 Magazine', desk: 'world', lean: 'left', rated: 'Media Bias/Fact Check', url: 'https://www.972mag.com/feed/', gnews: '972mag.com' },
+  { name: 'The Forward', desk: 'world', lean: 'lean left', rated: 'Media Bias/Fact Check', url: 'https://forward.com/feed/' },
+  { name: 'JTA', desk: 'world', lean: 'lean left', rated: 'Media Bias/Fact Check', url: 'https://www.jta.org/feed' },
+  { name: 'The Algemeiner', desk: 'world', lean: 'lean right', rated: 'Media Bias/Fact Check', url: 'https://www.algemeiner.com/feed/' },
+  { name: 'Commentary', desk: 'world', lean: 'right', rated: 'Media Bias/Fact Check', url: 'https://www.commentary.org/feed/' },
+  // Defense & OSINT: no lean rating; their stories file under World
+  { name: 'OSINTdefender', desk: 'world', telegram: 'OSINTdefender' },
+  { name: 'Long War Journal', desk: 'world', url: 'https://www.longwarjournal.org/feed/' },
+  { name: 'FDD', desk: 'world', url: 'https://www.fdd.org/feed/' },
+  { name: 'The War Zone', desk: 'world', url: 'https://www.twz.com/feed' },
+  { name: 'Bellingcat', desk: 'world', url: 'https://www.bellingcat.com/feed/' },
+  { name: 'USNI News', desk: 'world', url: 'https://news.usni.org/feed' },
+  { name: 'Breaking Defense', desk: 'world', url: 'https://breakingdefense.com/feed/' },
+  { name: 'War on the Rocks', desk: 'world', url: 'https://warontherocks.com/feed/' },
+  // ---- US news & politics ----
+  { name: 'New York Times', desk: 'politics', lean: 'lean left', rated: 'AllSides', paywall: true, url: 'https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml' },
+  { name: 'Washington Post', desk: 'politics', lean: 'lean left', rated: 'AllSides', paywall: true, url: 'https://feeds.washingtonpost.com/rss/national' },
+  { name: 'NPR', desk: 'politics', lean: 'lean left', rated: 'AllSides', url: 'https://feeds.npr.org/1001/rss.xml' },
+  { name: 'CBS News', desk: 'politics', lean: 'lean left', rated: 'AllSides', url: 'https://www.cbsnews.com/latest/rss/main' },
+  { name: 'NBC News', desk: 'politics', lean: 'lean left', rated: 'AllSides', url: 'https://feeds.nbcnews.com/nbcnews/public/news' },
+  { name: 'ABC News', desk: 'politics', lean: 'lean left', rated: 'Media Bias/Fact Check', url: 'https://abcnews.go.com/abcnews/topstories' },
+  { name: 'Politico', desk: 'politics', lean: 'lean left', rated: 'Media Bias/Fact Check', url: 'https://rss.politico.com/politics-news.xml' },
+  { name: 'Axios', desk: 'politics', lean: 'lean left', rated: 'AllSides', url: 'https://www.axios.com/feeds/feed.rss' },
+  { name: 'Vox', desk: 'politics', lean: 'left', rated: 'AllSides', url: 'https://www.vox.com/rss/index.xml' },
+  { name: 'Mother Jones', desk: 'politics', lean: 'left', rated: 'AllSides', url: 'https://www.motherjones.com/feed/' },
+  { name: 'The Nation', desk: 'politics', lean: 'left', rated: 'AllSides', url: 'https://www.thenation.com/feed/?post_type=article' },
+  { name: 'The Intercept', desk: 'politics', lean: 'left', rated: 'AllSides', url: 'https://theintercept.com/feed/?rss' },
+  { name: 'Democracy Now', desk: 'politics', lean: 'left', rated: 'AllSides', url: 'https://www.democracynow.org/democracynow.rss' },
+  { name: 'Common Dreams', desk: 'politics', lean: 'left', rated: 'AllSides', url: 'https://www.commondreams.org/feeds/feed.rss' },
+  { name: 'Drop Site News', desk: 'politics', lean: 'left', rated: 'Media Bias/Fact Check', url: 'https://www.dropsitenews.com/feed' },
+  { name: 'The Hill', desk: 'politics', lean: 'center', rated: 'AllSides', url: 'https://thehill.com/homenews/feed/' },
+  { name: 'NewsNation', desk: 'politics', lean: 'center', rated: 'AllSides', url: 'https://www.newsnationnow.com/feed/' },
+  { name: 'Semafor', desk: 'politics', url: 'https://www.semafor.com/rss.xml' },
   { name: 'Washington Free Beacon', desk: 'politics', lean: 'right', rated: 'AllSides', url: 'https://freebeacon.com/feed/' },
   { name: 'National Review', desk: 'politics', lean: 'lean right', rated: 'AllSides', url: 'https://www.nationalreview.com/feed/' },
   { name: 'Washington Examiner', desk: 'politics', lean: 'lean right', rated: 'AllSides', url: 'https://www.washingtonexaminer.com/feed' },
   { name: 'The Free Press', desk: 'politics', lean: 'lean right', rated: 'AllSides', paywall: true, url: 'https://www.thefp.com/feed' },
   { name: 'New York Post', desk: 'politics', lean: 'right', rated: 'AllSides', url: 'https://nypost.com/feed/' },
   { name: 'Fox News', desk: 'politics', lean: 'right', rated: 'AllSides', url: 'https://moxie.foxnews.com/google-publisher/latest.xml' },
-  // OSINT, defense & intel
-  { name: 'OSINTdefender', desk: 'osint', telegram: 'OSINTdefender' },
-  { name: 'Long War Journal', desk: 'osint', url: 'https://www.longwarjournal.org/feed/' },
-  { name: 'FDD', desk: 'osint', url: 'https://www.fdd.org/feed/' },
-  { name: 'The War Zone', desk: 'osint', url: 'https://www.twz.com/feed' },
-  { name: 'Bellingcat', desk: 'osint', url: 'https://www.bellingcat.com/feed/' },
-  { name: 'USNI News', desk: 'osint', url: 'https://news.usni.org/feed' },
-  { name: 'Breaking Defense', desk: 'osint', url: 'https://breakingdefense.com/feed/' },
-  { name: 'War on the Rocks', desk: 'osint', url: 'https://warontherocks.com/feed/' },
-  // The rest of the horseshoe, for Spin Check only
+  { name: 'Daily Caller', desk: 'politics', lean: 'lean right', rated: 'AllSides', url: 'https://dailycaller.com/feed/' },
+  { name: 'The Post Millennial', desk: 'politics', lean: 'right', rated: 'AllSides', url: 'https://thepostmillennial.com/feed' },
+  { name: 'The Blaze', desk: 'politics', lean: 'right', rated: 'AllSides', url: 'https://www.theblaze.com/feeds/feed.rss' },
+  { name: 'American Greatness', desk: 'politics', lean: 'right', rated: 'AllSides', url: 'https://amgreatness.com/feed/' },
+  { name: 'The Federalist', desk: 'politics', lean: 'right', rated: 'AllSides', url: 'https://thefederalist.com/feed/' },
+  { name: 'The Dispatch', desk: 'politics', lean: 'lean right', rated: 'AllSides', url: 'https://thedispatch.com/feed/' },
+  { name: 'The Daily Signal', desk: 'politics', lean: 'right', rated: 'AllSides', url: 'https://www.dailysignal.com/feed/' },
+  { name: 'Hot Air', desk: 'politics', lean: 'right', rated: 'AllSides', url: 'https://hotair.com/feed' },
+  { name: 'PJ Media', desk: 'politics', lean: 'right', rated: 'AllSides', url: 'https://pjmedia.com/feed' },
+  { name: 'RedState', desk: 'politics', lean: 'right', rated: 'AllSides', url: 'https://redstate.com/feed' },
+  { name: 'Reason', desk: 'politics', lean: 'lean right', rated: 'Media Bias/Fact Check', url: 'https://reason.com/feed/' },
+  // ---- Business & economy (unrated trade outlets have no lean and skip the side-by-side comparisons) ----
+  { name: 'Bloomberg', desk: 'business', lean: 'lean left', rated: 'Media Bias/Fact Check', paywall: true, url: 'https://feeds.bloomberg.com/markets/news.rss' },
+  { name: 'Financial Times', desk: 'business', lean: 'center', rated: 'Media Bias/Fact Check', paywall: true, url: 'https://www.ft.com/rss/home' },
+  { name: 'The Economist', desk: 'business', lean: 'center', rated: 'Media Bias/Fact Check', paywall: true, url: 'https://www.economist.com/finance-and-economics/rss.xml' },
+  { name: 'Fox Business', desk: 'business', lean: 'lean right', rated: 'Media Bias/Fact Check', url: 'https://feeds.foxbusiness.com/foxbusiness/latest' },
+  { name: 'Fortune', desk: 'business', lean: 'lean right', rated: 'Media Bias/Fact Check', url: 'https://fortune.com/feed/' },
+  { name: 'CNBC', desk: 'business', url: 'https://www.cnbc.com/id/100003114/device/rss/rss.html' },
+  { name: 'MarketWatch', desk: 'business', url: 'https://feeds.content.dowjones.io/public/rss/mw_topstories' },
+  { name: 'Business Insider', desk: 'business', url: 'https://feeds.businessinsider.com/custom/all' },
+  // ---- Tech & AI ----
+  { name: 'Ars Technica', desk: 'tech', lean: 'center', rated: 'Media Bias/Fact Check', url: 'https://feeds.arstechnica.com/arstechnica/index' },
+  { name: 'Wired', desk: 'tech', lean: 'lean left', rated: 'Media Bias/Fact Check', url: 'https://www.wired.com/feed/rss' },
+  { name: 'The Verge', desk: 'tech', url: 'https://www.theverge.com/rss/index.xml' },
+  { name: 'TechCrunch', desk: 'tech', url: 'https://techcrunch.com/feed/' },
+  { name: 'Engadget', desk: 'tech', url: 'https://www.engadget.com/rss.xml' },
+  { name: 'MIT Technology Review', desk: 'tech', url: 'https://www.technologyreview.com/feed/' },
+  { name: '404 Media', desk: 'tech', url: 'https://www.404media.co/rss/' },
+  // ---- far ends of the horseshoe: side-by-side comparisons only, never the main feed ----
   { name: 'Mondoweiss', desk: 'compare', lean: 'far left', rated: 'Media Bias/Fact Check', url: 'https://mondoweiss.net/feed/' },
   { name: 'Electronic Intifada', desk: 'compare', lean: 'far left', rated: 'Media Bias/Fact Check', url: 'https://electronicintifada.net/rss.xml' },
-  { name: '+972 Magazine', desk: 'compare', lean: 'left', rated: 'Media Bias/Fact Check', url: 'https://www.972mag.com/feed/', gnews: '972mag.com' },
-  { name: 'Haaretz', desk: 'compare', lean: 'lean left', rated: 'Media Bias/Fact Check', paywall: true, url: 'https://www.haaretz.com/srv/haaretz-latest-headlines' },
-  { name: 'The Forward', desk: 'compare', lean: 'lean left', rated: 'Media Bias/Fact Check', url: 'https://forward.com/feed/' },
-  { name: 'CBS News', desk: 'compare', lean: 'lean left', rated: 'AllSides', url: 'https://www.cbsnews.com/latest/rss/world' },
-  { name: 'NBC News', desk: 'compare', lean: 'lean left', rated: 'AllSides', url: 'https://feeds.nbcnews.com/nbcnews/public/world' },
-  { name: 'Washington Post', desk: 'compare', lean: 'lean left', rated: 'AllSides', paywall: true, url: 'https://feeds.washingtonpost.com/rss/world' },
-  { name: 'Los Angeles Times', desk: 'compare', lean: 'lean left', rated: 'AllSides', url: 'https://www.latimes.com/world-nation/rss2.0.xml' },
-  { name: 'Drop Site News', desk: 'compare', lean: 'left', rated: 'Media Bias/Fact Check', url: 'https://www.dropsitenews.com/feed' },
-  { name: 'Common Dreams', desk: 'compare', lean: 'left', rated: 'AllSides', url: 'https://www.commondreams.org/feeds/feed.rss' },
-  { name: 'The Intercept', desk: 'compare', lean: 'left', rated: 'AllSides', url: 'https://theintercept.com/feed/?rss' },
-  { name: 'Democracy Now', desk: 'compare', lean: 'left', rated: 'AllSides', url: 'https://www.democracynow.org/democracynow.rss' },
-  { name: 'The Guardian', desk: 'compare', lean: 'left', rated: 'AllSides', url: 'https://www.theguardian.com/world/israel/rss' },
-  { name: 'New York Times', desk: 'compare', lean: 'lean left', rated: 'AllSides', paywall: true, url: 'https://rss.nytimes.com/services/xml/rss/nyt/MiddleEast.xml' },
-  { name: 'NPR', desk: 'compare', lean: 'lean left', rated: 'AllSides', url: 'https://feeds.npr.org/1004/rss.xml' },
-  { name: 'Al Jazeera', desk: 'compare', lean: 'lean left', rated: 'AllSides', url: 'https://www.aljazeera.com/xml/rss/all.xml' },
-  { name: 'BBC', desk: 'compare', lean: 'center', rated: 'AllSides', also: ['bbc.com'], url: 'https://feeds.bbci.co.uk/news/world/middle_east/rss.xml' },
-  { name: 'Axios', desk: 'compare', lean: 'lean left', rated: 'AllSides', url: 'https://www.axios.com/feeds/feed.rss' },
-  { name: 'Daily Caller', desk: 'compare', lean: 'lean right', rated: 'AllSides', url: 'https://dailycaller.com/feed/' },
-  { name: 'The Post Millennial', desk: 'compare', lean: 'right', rated: 'AllSides', url: 'https://thepostmillennial.com/feed' },
-  { name: 'The Blaze', desk: 'compare', lean: 'right', rated: 'AllSides', url: 'https://www.theblaze.com/feeds/feed.rss' },
   { name: 'Breitbart', desk: 'compare', lean: 'far right', rated: 'Media Bias/Fact Check', url: 'https://www.breitbart.com/feed/' },
-  { name: 'American Greatness', desk: 'compare', lean: 'right', rated: 'AllSides', url: 'https://amgreatness.com/feed/' },
-  // Added Nov 24: more outlets, kept even (23 left-leaning, 23 right-leaning).
-  { name: 'The Federalist', desk: 'compare', lean: 'right', rated: 'AllSides', url: 'https://thefederalist.com/feed/' },
-  { name: 'Washington Times', desk: 'compare', lean: 'lean right', rated: 'AllSides', url: 'https://www.washingtontimes.com/rss/headlines/news/world/' },
-  { name: 'The Dispatch', desk: 'compare', lean: 'lean right', rated: 'AllSides', url: 'https://thedispatch.com/feed/' },
-  { name: 'The Daily Signal', desk: 'compare', lean: 'right', rated: 'AllSides', url: 'https://www.dailysignal.com/feed/' },
-  { name: 'Hot Air', desk: 'compare', lean: 'right', rated: 'AllSides', url: 'https://hotair.com/feed' },
-  { name: 'PJ Media', desk: 'compare', lean: 'right', rated: 'AllSides', url: 'https://pjmedia.com/feed' },
-  { name: 'RedState', desk: 'compare', lean: 'right', rated: 'AllSides', url: 'https://redstate.com/feed' },
-  { name: 'The Algemeiner', desk: 'compare', lean: 'lean right', rated: 'Media Bias/Fact Check', url: 'https://www.algemeiner.com/feed/' },
-  { name: 'Commentary', desk: 'compare', lean: 'right', rated: 'Media Bias/Fact Check', url: 'https://www.commentary.org/feed/' },
-  { name: 'Reason', desk: 'compare', lean: 'lean right', rated: 'Media Bias/Fact Check', url: 'https://reason.com/feed/' },
-  { name: 'Vox', desk: 'compare', lean: 'left', rated: 'AllSides', url: 'https://www.vox.com/rss/index.xml' },
-  { name: 'Mother Jones', desk: 'compare', lean: 'left', rated: 'AllSides', url: 'https://www.motherjones.com/feed/' },
-  { name: 'The Nation', desk: 'compare', lean: 'left', rated: 'AllSides', url: 'https://www.thenation.com/feed/?post_type=article' },
-  { name: 'JTA', desk: 'compare', lean: 'lean left', rated: 'Media Bias/Fact Check', url: 'https://www.jta.org/feed' },
-  { name: 'The Hill', desk: 'compare', lean: 'center', rated: 'AllSides', url: 'https://thehill.com/policy/international/feed/' },
-  { name: 'NewsNation', desk: 'compare', lean: 'center', rated: 'AllSides', url: 'https://www.newsnationnow.com/feed/' },
 ];
 
-// Topics that push a story up the front page. Weight = how much it matters to this reader.
-// The site is Israel-only: a story needs at least one "core" topic to make the edition.
-const INTERESTS = [
-  { tag: 'Israel', weight: 5, core: true, re: /\b(israel\w*|idf|netanyahu|knesset|jerusalem|tel aviv|mossad|iron dome|shin bet)\b/i },
-  { tag: 'Gaza', weight: 4, core: true, re: /\b(gaza\w*|hamas|rafah|khan younis|islamic jihad)\b/i },
-  { tag: 'Hostages', weight: 5, core: true, re: /\b(hostages?|captives?|abducted)\b/i },
-  { tag: 'West Bank', weight: 3, core: true, re: /\b(west bank|judea|samaria|settlers?|settlements?|jenin|nablus|ramallah|palestinian authority)\b/i },
-  { tag: 'Iran', weight: 4, core: true, re: /\b(iran\w*|irgc|tehran|khamenei|ayatollah)\b/i },
-  { tag: 'Hezbollah', weight: 4, core: true, re: /\b(hezbollah|lebanon|lebanese|beirut|nasrallah)\b/i },
-  { tag: 'Houthis', weight: 3, core: true, re: /\b(houthi\w*|yemen\w*|red sea)\b/i },
-  { tag: 'Antisemitism', weight: 4, core: true, re: /\b(antisemit\w*|anti-semit\w*|jew-hat\w*|kristallnacht|holocaust|farrakhan|nation of islam|swastikas?|hate crimes?)\b/i },
-  { tag: 'Jewish World', weight: 2, core: true, re: /\b(jews|jewish|synagogues?|zionis\w*|rabbis?|aipac)\b/i },
-  { tag: 'Military', weight: 2, re: /\b(missiles?|drones?|airstrikes?|strikes?|navy|warship|satellite imagery|osint|intelligence)\b/i },
-  { tag: 'Shapiro', weight: 3, re: /\b(ben shapiro)\b/i },
+// Topics. Each belongs to a section; a story files under the section whose topics it hits hardest
+// (headline counts double), or its outlet's desk when it hits none. Weight = how much it lifts a story.
+const TOPICS = [
+  // US politics
+  { tag: 'White House', section: 'politics', weight: 3, re: /\b(trump\w*|white house|vance|oval office|executive order|cabinet)\b/i },
+  { tag: 'Congress', section: 'politics', weight: 3, re: /\b(congress\w*|senate|senators?|house speaker|speaker johnson|filibuster|shutdown|lawmakers?|gop|republicans?|democrats?)\b/i },
+  { tag: 'Courts', section: 'politics', weight: 3, re: /\b(supreme court|scotus|justices?|federal judge|indict\w*|lawsuit|doj|justice department|fbi)\b/i },
+  { tag: 'Elections', section: 'politics', weight: 3, re: /\b(elections?|midterms?|primar(y|ies)|ballots?|polls? show|campaign|voters?|2028)\b/i },
+  { tag: 'Immigration', section: 'politics', weight: 3, re: /\b(immigra\w*|border|ice raids?|\bice\b|deport\w*|asylum|migrants?)\b/i },
+  // World
+  { tag: 'Israel', section: 'world', weight: 4, re: /\b(israel\w*|idf|netanyahu|knesset|jerusalem|tel aviv|mossad|gaza\w*|hamas|west bank|hostages?|hezbollah|houthi\w*|antisemit\w*)\b/i },
+  { tag: 'Iran', section: 'world', weight: 3, re: /\b(iran\w*|irgc|tehran|khamenei)\b/i },
+  { tag: 'Ukraine & Russia', section: 'world', weight: 3, re: /\b(ukrain\w*|russia\w*|putin|zelensky\w*|kremlin|kyiv|moscow)\b/i },
+  { tag: 'China', section: 'world', weight: 3, re: /\b(china|chinese|beijing|xi jinping|taiwan\w*)\b/i },
+  { tag: 'Europe', section: 'world', weight: 2, re: /\b(europe\w*|\beu\b|nato|britain|british|\buk\b|starmer|france|french|macron|germany|german)\b/i },
+  { tag: 'Americas', section: 'world', weight: 2, re: /\b(venezuela\w*|maduro|mexic\w*|canada|canadian|brazil\w*|cuba\w*|colombia\w*|argentin\w*)\b/i },
+  { tag: 'Defense', section: 'world', weight: 2, re: /\b(missiles?|drones?|airstrikes?|pentagon|navy|warships?|troops|military)\b/i },
+  // Business & economy
+  { tag: 'Economy', section: 'business', weight: 3, re: /\b(econom\w*|inflation|recession|jobs report|unemployment|gdp|cpi|consumer prices?)\b/i },
+  { tag: 'The Fed', section: 'business', weight: 3, re: /\b(fed|federal reserve|powell|interest rates?|rate cuts?|rate hikes?)\b/i },
+  { tag: 'Markets', section: 'business', weight: 3, re: /\b(stocks?|s&p|nasdaq|dow|wall street|markets?|treasur(y|ies)|bonds?|oil prices?|bitcoin|crypto\w*)\b/i },
+  { tag: 'Trade', section: 'business', weight: 3, re: /\b(tariffs?|trade (war|deal)|exports?|imports?)\b/i },
+  { tag: 'Companies', section: 'business', weight: 2, re: /\b(earnings|ceo|ipo|merger|acquisition|layoffs?|shares|profits?|revenue)\b/i },
+  // Tech & AI
+  { tag: 'AI', section: 'tech', weight: 3, re: /\b(ai|a\.i\.|artificial intelligence|openai|chatgpt|anthropic|claude|gemini|llms?|chatbots?|nvidia)\b/i },
+  { tag: 'Big Tech', section: 'tech', weight: 2, re: /\b(apple|google|alphabet|meta|facebook|instagram|microsoft|amazon|tesla|musk|tiktok|x\.com|iphone|android)\b/i },
+  { tag: 'Cyber', section: 'tech', weight: 2, re: /\b(hack\w*|cyber\w*|ransomware|data breach|spyware)\b/i },
+  { tag: 'Space', section: 'tech', weight: 2, re: /\b(nasa|spacex|rocket|satellites?|moon|mars)\b/i },
 ];
-const isIsraelStory = a => INTERESTS.some(i => i.core && a.tags.includes(i.tag));
+const SECTIONS = ['politics', 'world', 'business', 'tech'];
 
-// Polymarket tags for the Odds column: the region only.
-const ODDS_TAGS = [
-  { tag: 'israel', desk: 'mideast' }, { tag: 'iran', desk: 'mideast' }, { tag: 'middle-east', desk: 'mideast' }, { tag: 'gaza', desk: 'mideast' },
+// Polymarket topics for the Odds column, by section (first section to claim a market keeps it).
+const ODDS_GROUPS = [
+  { desk: 'politics', tags: ['us-politics', 'elections', 'politics'] },
+  { desk: 'world', tags: ['israel', 'middle-east', 'ukraine', 'china', 'geopolitics', 'world'] },
+  { desk: 'economy', tags: ['fed', 'economy', 'finance', 'business'] },
+  { desk: 'tech', tags: ['ai', 'tech'] },
+];
+// Markets that are sports, daily price bets, or parlays don't belong in a news site's odds column.
+const ODDS_SKIP = /\b(nfl|nba|mlb|nhl|ufc|premier league|champions league|super bowl|world cup|game \d|vs\.?|above ___|up or down|combo)\b|\s&\s/i;
+
+// The market ticker: CNBC's public quote feed (no key), one request for all symbols. Price + change on the day.
+const TICKER = [
+  { sym: '.SPX', name: 'S&P 500' }, { sym: '.IXIC', name: 'Nasdaq' }, { sym: '.DJI', name: 'Dow' },
+  { sym: 'US10Y', name: '10-yr yield', unit: '%' }, { sym: '@CL.1', name: 'Oil', prefix: '$' },
+  { sym: '@GC.1', name: 'Gold', prefix: '$' }, { sym: 'BTC.CM=', name: 'Bitcoin', prefix: '$' },
 ];
 
 // ---------- edition schedule ----------
@@ -218,8 +264,13 @@ async function fetchFeed(src) {
 // in a summary ("…a Jewish conservative…") doesn't make a story about that topic.
 const mentions = (re, text) => (text.match(new RegExp(re.source, 'gi')) || []).length;
 function score(a, now) {
-  const tags = INTERESTS.filter(i => i.re.test(a.title) || mentions(i.re, a.summary) >= 2);
-  const titleHits = INTERESTS.filter(i => i.re.test(a.title)).reduce((s, i) => s + i.weight, 0);
+  const tags = TOPICS.filter(i => i.re.test(a.title) || mentions(i.re, a.summary) >= 2);
+  const titleHits = TOPICS.filter(i => i.re.test(a.title)).reduce((s, i) => s + i.weight, 0);
+  // Section: the one whose topics the story hits hardest (headline counts double); else the outlet's desk.
+  const pull = {};
+  for (const t of tags) pull[t.section] = (pull[t.section] || 0) + t.weight * (t.re.test(a.title) ? 2 : 1);
+  const best = Object.entries(pull).sort((x, y) => y[1] - x[1])[0];
+  a.section = best ? best[0] : SECTIONS.includes(a.desk) ? a.desk : 'world';
   const hoursOld = Math.max(0, (now - a.published) / 36e5);
   a.tags = tags.map(t => t.tag);
   // Fresh news first: a gentle penalty for the first 12 hours, then a steep one, so yesterday's
@@ -246,38 +297,50 @@ const pct = p => Math.round(parseFloat(p) * 1000) / 10;
 
 async function fetchOdds() {
   const seen = new Map();
-  await Promise.all(ODDS_TAGS.map(async ({ tag, desk }) => {
+  const fetched = await Promise.all(ODDS_GROUPS.flatMap(g => g.tags.map(async tag => {
     try {
       const url = `https://gamma-api.polymarket.com/events?active=true&closed=false&tag_slug=${tag}&limit=12&order=volume24hr&ascending=false`;
-      const events = await (await get(url)).json();
-      for (const e of events) {
-        if (seen.has(e.id)) continue;
-        const open = (e.markets || []).filter(m => m.active && !m.closed && m.outcomePrices);
-        if (!open.length) continue;
-        let outcomes;
-        if (open.length === 1) {
-          const m = open[0];
-          const names = JSON.parse(m.outcomes), prices = JSON.parse(m.outcomePrices);
-          outcomes = names.map((n, i) => ({ name: n, chance: pct(prices[i]), change: i === 0 && m.oneDayPriceChange != null ? pct(m.oneDayPriceChange) : null }));
-        } else {
-          outcomes = open
-            .map(m => ({ name: m.groupItemTitle || m.question, chance: pct(JSON.parse(m.outcomePrices)[0]), change: m.oneDayPriceChange != null ? pct(m.oneDayPriceChange) : null }))
-            .filter(o => o.chance >= 0.5)
-            .sort((a, b) => b.chance - a.chance);
-        }
-        if (!outcomes.length) continue;
-        // Israel-only site: keep markets about Israel, its neighbors and enemies; skip parlays ("combo", "X & Y").
-        if (!/israel|iran|gaza|hamas|hezbollah|lebanon|houthi|hormuz|netanyahu|abraham accords|palestin|knesset|west bank|idf/i.test(e.title) || /combo|\s&\s/i.test(e.title)) continue;
-        const mideast = true;
-        seen.set(e.id, {
-          id: e.id, desk: mideast ? 'mideast' : desk, title: e.title, image: e.icon || e.image, url: `https://polymarket.com/event/${e.slug}`,
-          volume24h: Math.round(e.volume24hr || 0), volume: Math.round(e.volume || 0), endDate: e.endDate,
-          binary: open.length === 1, outcomes: outcomes.slice(0, 5),
-        });
-      }
-    } catch (err) { console.warn(`[odds] ${tag}: ${err.message}`); }
-  }));
+      return { desk: g.desk, events: await (await get(url)).json() };
+    } catch (err) { console.warn(`[odds] ${tag}: ${err.message}`); return { desk: g.desk, events: [] }; }
+  })));
+  // In ODDS_GROUPS order, so a market tagged both "politics" and "world" lands in the first section listed.
+  for (const { desk, events } of fetched) for (const e of events) {
+    if (seen.has(e.id) || ODDS_SKIP.test(e.title)) continue;
+    const open = (e.markets || []).filter(m => m.active && !m.closed && m.outcomePrices);
+    if (!open.length) continue;
+    let outcomes;
+    if (open.length === 1) {
+      const m = open[0];
+      const names = JSON.parse(m.outcomes), prices = JSON.parse(m.outcomePrices);
+      outcomes = names.map((n, i) => ({ name: n, chance: pct(prices[i]), change: i === 0 && m.oneDayPriceChange != null ? pct(m.oneDayPriceChange) : null }));
+    } else {
+      outcomes = open
+        .map(m => ({ name: m.groupItemTitle || m.question, chance: pct(JSON.parse(m.outcomePrices)[0]), change: m.oneDayPriceChange != null ? pct(m.oneDayPriceChange) : null }))
+        .filter(o => o.chance >= 0.5)
+        .sort((a, b) => b.chance - a.chance);
+    }
+    if (!outcomes.length) continue;
+    seen.set(e.id, {
+      id: e.id, desk, title: e.title, image: e.icon || e.image, url: `https://polymarket.com/event/${e.slug}`,
+      volume24h: Math.round(e.volume24hr || 0), volume: Math.round(e.volume || 0), endDate: e.endDate,
+      binary: open.length === 1, outcomes: outcomes.slice(0, 5),
+    });
+  }
   return [...seen.values()].sort((a, b) => b.volume24h - a.volume24h);
+}
+
+// ---------- market ticker ----------
+async function fetchTicker() {
+  try {
+    const url = 'https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&symbols=' + encodeURIComponent(TICKER.map(t => t.sym).join('|'));
+    const quotes = (await (await get(url, 10000)).json()).FormattedQuoteResult.FormattedQuote;
+    const num = v => parseFloat(String(v ?? '').replace(/[,%+]/g, ''));
+    return TICKER.map(t => {
+      const q = quotes.find(x => x.symbol === t.sym);
+      const price = num(q?.last), change = num(q?.change_pct);
+      return isNaN(price) ? null : { name: t.name, prefix: t.prefix, unit: t.unit, price, change: isNaN(change) ? null : change };
+    }).filter(Boolean);
+  } catch (err) { console.warn(`[ticker] ${err.message}`); return []; }
 }
 
 // ---------- edition build ----------
@@ -339,7 +402,7 @@ async function dropDeadImages(articles) {
   console.log(`[edition] images: ${urls.length - dead.size} ok, ${dead.size} dead`);
 }
 
-// Every feed's stories from the last 3 days that are about Israel, best first (includes the compare-only outlets).
+// Every feed's stories from the last 2 days, best first (includes the compare-only outlets).
 async function gather() {
   const results = await Promise.allSettled(SOURCES.map(fetchFeed));
   const sourceStatus = await Promise.all(SOURCES.map(async (s, i) => {
@@ -362,7 +425,6 @@ async function gather() {
     .filter(a => !/\b(sponsored|paid (content|post)|advertorial|partner content)\b/i.test(a.title)) // ads dressed as articles
     .filter(a => { const k = a.title.toLowerCase().slice(0, 60); if (seenTitles.has(k)) return false; seenTitles.add(k); return true; })
     .map(a => score(a, now))
-    .filter(isIsraelStory)
     .sort((a, b) => b.score - a.score);
   return { articles, sourceStatus, now };
 }
@@ -374,7 +436,18 @@ async function buildEdition(slot = currentSlot()) {
   await addPreviewImages(articles);
   await dropDeadImages(articles);
 
-  const odds = await fetchOdds();
+  // Coverage: how many left / center / right outlets ran each story. Widely covered stories rank higher,
+  // and a story only one side is covering gets flagged (a "one-sided" story).
+  const cov = coverageMap(articles, now);
+  for (const a of articles) {
+    const c = cov.get(a);
+    if (!c) continue;
+    a.coverage = c;
+    a.score += Math.min(12, (c.outlets - 1) * 2);
+  }
+  articles.sort((a, b) => b.score - a.score);
+
+  const [odds, ticker] = await Promise.all([fetchOdds(), fetchTicker()]);
   const spin = await buildSpinChecks(articles, odds, now);
 
   const next = {
@@ -384,9 +457,10 @@ async function buildEdition(slot = currentSlot()) {
     nextEdition: +nextSlot(slot),
     buildMs: Date.now() - started,
     sources: sourceStatus,
-    articles: articles.filter(a => a.desk !== 'compare'),
+    articles: articles.filter(a => a.desk !== 'compare').slice(0, 600), // ranked; keeps the page fast
     spin,
     odds,
+    ticker,
   };
   try { fs.writeFileSync(CACHE_FILE, JSON.stringify(next)); } catch {} // read-only on Vercel; the function keeps it in memory
   console.log(`[edition] done: ${next.articles.length} stories, ${spin.length} spin checks (${spin.filter(c => c.ai).length} with AI), ${odds.length} markets, ${sourceStatus.filter(s => s.ok).length}/${SOURCES.length} sources in ${next.buildMs}ms`);
@@ -577,7 +651,7 @@ function serve() {
       res.writeHead(e ? 200 : 503, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' });
       return res.end(JSON.stringify(e || { error: 'Edition not ready yet.' }));
     }
-    const file = path.join(__dirname, 'public', url.pathname === '/' ? 'index.html' : path.normalize(url.pathname));
+    const file = path.join(__dirname, 'public', url.pathname === '/' || url.pathname === '/israel' ? 'index.html' : path.normalize(url.pathname)); // /israel = the same app in Israel mode
     if (!file.startsWith(path.join(__dirname, 'public'))) { res.writeHead(403); return res.end(); }
     fs.readFile(file, (err, data) => {
       if (err) { res.writeHead(404); return res.end('Not found'); }

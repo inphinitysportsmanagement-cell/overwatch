@@ -9,13 +9,13 @@ const STOP = new Set(('the a an and or but of to in on at for with from by as is
   'not more than first last also just video watch latest day week year years people his her their they them our we you your out up off ' +
   'against while during between amid near some many most other than then there here when where which per back down ahead ' +
   'tens dozens hundreds thousands millions thousand hundred dozen million opinion analysis comment explainer') .split(' '));
-const SHORT_KEEP = new Set(['idf', 'us', 'un', 'gop', 'nato', 'irgc', 'uae', 'eu']);
+const SHORT_KEEP = new Set(['idf', 'us', 'un', 'gop', 'nato', 'irgc', 'uae', 'eu', 'ai', 'fed', 'ice', 'doj', 'fbi', 'gdp', 'cpi', 'uk']);
 
 const LEFT = new Set(['far left', 'left', 'lean left']);
 const RIGHT = new Set(['far right', 'right', 'lean right']);
 const MAX_CHECKS = 3;
 
-const PHRASES = /\b(west bank|gaza strip|white house|united states|united nations|new york|tel aviv|red sea|south lebanon|southern lebanon)\b/g;
+const PHRASES = /\b(west bank|gaza strip|white house|united states|united nations|new york|tel aviv|red sea|south lebanon|southern lebanon|supreme court|wall street|interest rates?|rate cuts?|federal reserve|jobs report)\b/g;
 
 // Light stemming so "forming"/"form", "picks"/"picked"/"pick", "talks"/"talk" match.
 const stem = w => w.length > 5 && w.endsWith('ing') ? w.slice(0, -3)
@@ -48,7 +48,7 @@ const LEAN_SIDE = l => (LEFT.has(l) ? 'left' : RIGHT.has(l) ? 'right' : l === 'c
 
 // Groups headlines from different outlets that are about the same story. Big stories come first:
 // the story covered by the most outlets is grouped, then the next, and so on.
-function findClusters(articles, now) {
+function findClusters(articles, now, max = MAX_STORIES) {
   const pool = articles
     .filter(a => a.lean && now - a.published < 48 * 36e5) // rated outlets only (OSINT channels have no lean)
     .map(a => ({ a, kw: keywords(a.title) }))
@@ -114,7 +114,17 @@ function findClusters(articles, now) {
   // then left+center or right+center, then by how many outlets covered it.
   const balance = c => { const s = new Set(c.members.map(m => LEAN_SIDE(m.lean))); return (s.has('left') && s.has('right') ? 2 : 0) + (s.size >= 2 ? 1 : 0); };
   clusters.sort((x, y) => balance(y) - balance(x) || y.members.length - x.members.length);
-  return clusters.slice(0, MAX_STORIES);
+  // Did the other side run anything close to this story (a looser match than grouping)? Then it isn't one-sided:
+  // the grouping just split one story in two ("inflation eases" vs "consumer prices dip").
+  for (const c of clusters) {
+    const mine = c.members.map(m => pool.find(p => p.a === m)).filter(Boolean);
+    const sides = new Set(c.members.map(m => LEAN_SIDE(m.lean)));
+    c.otherSideRan = {};
+    for (const side of ['left', 'right']) {
+      c.otherSideRan[side] = sides.has(side) || pool.some(p => LEAN_SIDE(p.a.lean) === side && mine.some(x => sim(x, p) >= SAME * 0.5));
+    }
+  }
+  return clusters.slice(0, max);
 }
 
 // Words every Israel story shares; a market has to match the story on something more specific.
@@ -192,4 +202,18 @@ async function buildSpinChecks(articles, odds, now = Date.now()) {
   })).then(list => list.filter(Boolean));
 }
 
-module.exports = { buildSpinChecks, findClusters };
+// For every story in a group: how many left / center / right outlets ran it, and whether only one side
+// did (3+ outlets on one side, nothing close on the other: the other side's readers may never see it).
+function coverageMap(articles, now = Date.now()) {
+  const map = new Map();
+  for (const c of findClusters(articles, now, Infinity)) {
+    const n = { left: 0, center: 0, right: 0 };
+    for (const m of c.members) { const side = LEAN_SIDE(m.lean); if (side) n[side]++; }
+    const oneSided = n.left >= 3 && !c.otherSideRan.right ? 'left' : n.right >= 3 && !c.otherSideRan.left ? 'right' : null;
+    const info = { ...n, outlets: c.members.length, oneSided, sources: c.members.map(m => m.source) };
+    for (const m of c.members) map.set(m, info);
+  }
+  return map;
+}
+
+module.exports = { buildSpinChecks, findClusters, coverageMap };

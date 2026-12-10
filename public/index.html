@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>try { document.documentElement.dataset.theme = localStorage.getItem('ow.theme') || 'light'; } catch { document.documentElement.dataset.theme = 'light'; }</script>
+<script>try { document.documentElement.dataset.theme = localStorage.getItem('ow.theme') || 'light'; } catch { document.documentElement.dataset.theme = 'light'; }
+// /israel is the same app in Israel mode: Israel stories only, "Israel" nameplate, dark blue.
+window.ISRAEL = /^\/israel$/.test(location.pathname);
+if (ISRAEL) { document.documentElement.classList.add('il'); document.title = 'Israel · JNMC'; }</script>
 <title>JNMC · Jewish Network for Media Correctness</title>
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <!-- Visitor counts: Vercel Web Analytics (free on Hobby, no cookies). See vercel.com → jnmc → Analytics. -->
@@ -336,6 +339,11 @@
   .outlet.here { background: #fff; padding: 9px 10px; margin: 0 -10px; }
   .here-tag { margin-left: auto; font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
   .ac-same .shoe { max-width: 320px; margin: 4px auto 6px; }
+  .desk-intro { font-family: var(--serif); font-size: 16px; color: var(--muted); margin: 4px 0 18px; max-width: 760px; }
+  .cov { display: inline-flex; align-items: center; gap: 4px; font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: var(--dim); margin-left: 6px; white-space: nowrap; cursor: help; }
+  .cov .cv-bar { display: inline-flex; width: 34px; height: 6px; background: var(--line); }
+  .cov .cv-left { background: var(--left); } .cov .cv-center { background: #9ca3af; } .cov .cv-right { background: var(--right); }
+  .cov.cov-one { color: var(--amber); }
   .flag.cmp { background: none; color: var(--text); border: 1px solid currentColor; }
 
   /* Every Side */
@@ -614,6 +622,62 @@
   footer .brand { color: var(--text); }
   footer .wm b { font-family: 'Playfair Display', var(--serif); font-weight: 900; font-size: 28px; letter-spacing: 0; }
   footer .wm small { color: var(--muted); text-transform: none; letter-spacing: 0; }
+
+  /* ---- front page: clearly separated sections ---- */
+  .sec-politics { --sec: #b91c1c; } .sec-world { --sec: #0f6e66; } .sec-business { --sec: #a15c00; } .sec-tech { --sec: #6d28d9; } .sec-gaps { --sec: var(--amber); }
+  .fp-band { padding: 18px 0 26px; border-bottom: 1px solid var(--line); }
+  .fp-label { font: 700 12px/1 var(--sans, system-ui); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 14px; }
+  .fp-tops { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; }
+  .fp-top { padding: 0 18px; border-left: 1px solid var(--line); }
+  .fp-top:first-child { padding-left: 0; border-left: 0; }
+  .fp-top img { width: 100%; aspect-ratio: 16/10; object-fit: cover; display: block; margin: 8px 0 10px; }
+  .fp-top h3 { font-family: var(--serif); font-size: 19px; line-height: 1.22; margin: 0 0 6px; }
+  .fp-tag { display: inline-block; font: 800 11px/1 var(--sans, system-ui); text-transform: uppercase; letter-spacing: .06em; color: #fff; background: var(--sec); padding: 5px 8px; }
+  @media (max-width: 900px) { .fp-tops { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 24px; } .fp-top:nth-child(3) { padding-left: 0; border-left: 0; } }
+  @media (max-width: 520px) { .fp-tops { grid-template-columns: 1fr; } .fp-top { padding: 0; border-left: 0; } }
+  .fp-sides .es { margin: 0; }
+  .fp-sec { margin: 30px 0 6px; padding: 0 0 24px; border-bottom: 1px solid var(--line); }
+  .fp-sec-h { display: flex; align-items: baseline; gap: 14px; border-top: 5px solid var(--sec); padding-top: 10px; margin-bottom: 18px; }
+  .fp-sec-h h2 { margin: 0; font-family: var(--serif); font-size: 26px; font-weight: 800; color: var(--sec); }
+  .fp-sec-h span { color: var(--muted); font-size: 14px; }
+  .fp-sec-h button { margin-left: auto; font-weight: 700; font-size: 13px; color: var(--sec); }
+  .fp-sec-body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; }
+  @media (max-width: 900px) { .fp-sec-body { grid-template-columns: 1fr; } }
+  .fp-side { border-left: 1px solid var(--line); padding-left: 24px; }
+  @media (max-width: 900px) { .fp-side { border-left: 0; padding-left: 0; } }
+  .fp-lead { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; margin-bottom: 22px; }
+  .fp-lead img { width: 100%; aspect-ratio: 16/10; object-fit: cover; display: block; }
+  .fp-lead h3 { font-family: var(--serif); font-size: 26px; line-height: 1.15; margin: 0 0 8px; }
+  .fp-lead p { color: var(--muted); font-size: 15px; line-height: 1.45; margin: 0 0 8px; }
+  @media (max-width: 640px) { .fp-lead { grid-template-columns: 1fr; } }
+  .cards.three { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 640px) { .cards.three { grid-template-columns: 1fr; } }
+  .mkts { border: 1px solid var(--line); padding: 10px 12px; margin-bottom: 14px; font-size: 13px; }
+  .mkts-h { font-weight: 800; text-transform: uppercase; font-size: 11px; letter-spacing: .06em; color: var(--sec); margin-bottom: 6px; }
+  .mkt-r { display: grid; grid-template-columns: 1fr auto 64px; gap: 8px; padding: 4px 0; border-bottom: 1px dotted var(--line); font-variant-numeric: tabular-nums; }
+  .mkt-r i { font-style: normal; text-align: right; color: var(--muted); } .mkt-r i.up { color: var(--up); } .mkt-r i.down { color: var(--down); }
+  .mkts small { display: block; color: var(--muted); font-size: 11px; margin-top: 6px; }
+  .fp-israel { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 18px; margin: 30px 0 10px; padding: 18px 22px; background: #0b2a5b; color: #fff;
+    background-image: linear-gradient(#fff 0 0), linear-gradient(#fff 0 0); background-size: 100% 3px; background-position: 0 8px, 0 calc(100% - 8px); background-repeat: no-repeat; }
+  .fp-israel-k { font: 800 12px/1 var(--sans, system-ui); letter-spacing: .1em; text-transform: uppercase; color: #9cc3ff; }
+  .fp-israel b { font-family: var(--serif); font-size: 19px; font-weight: 700; }
+  .fp-israel .go { font-weight: 700; }
+  @media (max-width: 640px) { .fp-israel { grid-template-columns: 1fr; gap: 6px; } }
+  /* ---- Israel mode: same site, dark blue ---- */
+  html.il { --brand: #0b2a5b; }
+  html.il[data-theme="grey"], html.il[data-theme="dark"] { --brand: #8fb0ea; }
+  html.il .nameplate { color: var(--brand); }
+  html.il .navrow { background: #0b2a5b; border-bottom-color: #0b2a5b; }
+  html.il nav.desks button { color: #c9d6ee; }
+  html.il nav.desks button:hover, html.il nav.desks button.on { color: #fff; border-bottom-color: #fff; }
+  html.il nav.desks .to-israel { background: #fff; color: #0b2a5b; }
+  html.il .theme-sw button { color: #c9d6ee; }
+  .il-box h2 { font-family: var(--serif); font-size: 20px; margin: 0 0 8px; }
+  .il-meter { display: flex; height: 12px; background: var(--line); margin: 4px 0 6px; }
+  .il-leg { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; }
+  /* Israel: far right of the menu, its own page */
+  nav.desks .to-israel { margin-left: auto; display: flex; align-items: center; gap: 6px; padding: 0 14px; font-weight: 800; font-size: 14px; color: #fff; background: #0b2a5b; white-space: nowrap; }
+  nav.desks .to-israel:hover { background: #12408a; }
 </style>
 </head>
 <body>
@@ -621,10 +685,10 @@
   <div class="wrap mast">
     <div class="mast-side mast-l"><span id="today"></span><span class="mast-ed" id="mastEd"></span></div>
     <a class="nameplate" href="./" aria-label="JNMC home">JNMC</a>
-    <div class="mast-side mast-r">Jewish Network for<br>Media Correctness</div>
+    <div class="mast-side mast-r" id="mastR">Jewish Network for<br>Media Correctness</div>
   </div>
 </header>
-<div class="navrow"><div class="wrap navwrap"><nav class="desks" id="desks" aria-label="Sections"></nav>
+al<div class="navrow"><div class="wrap navwrap"><nav class="desks" id="desks" aria-label="Sections"></nav>
   <div class="acct-wrap" id="acctSlot"></div>
   <div class="theme-sw" role="group" aria-label="Colour mode"><button data-theme-set="light" title="Light">☀</button><button data-theme-set="grey" title="Grey">◐</button><button data-theme-set="dark" title="Dark">☾</button></div></div></div>
 <div class="subbar"><div class="wrap"><div class="chips" id="chips"></div></div></div>
@@ -642,6 +706,8 @@
     <section id="feed"><div class="loading">Loading the latest edition…</div></section>
     <aside id="side">
       <button class="pop-btn" data-pop-side>⤢ Pop out</button>
+      <div class="box il-box" id="ilFraming" hidden></div>
+      <div class="box il-box" id="ilWho" hidden></div>
       <div class="box" id="spin"></div>
       <div class="box">
         <div class="odds-head"><h2>The Odds <small>via Polymarket</small></h2></div>
@@ -664,6 +730,7 @@
 <div class="reader-bg" data-close-reader></div>
 <div class="reader" id="reader" role="dialog" aria-modal="true" aria-label="Article reader"></div>
 
+<script>if (ISRAEL) { document.querySelector('.nameplate').textContent = 'Israel'; document.querySelector('.nameplate').setAttribute('href', '/israel'); document.getElementById('mastR').innerHTML = 'A JNMC edition<br><a href="/" style="font-style:normal;font-weight:700">← All news</a>'; }</script>
 <script src="scanner.js"></script>
 <script type="module" src="account.js"></script>
 <script>
@@ -671,23 +738,52 @@ const has = (...tags) => a => tags.some(t => a.tags.includes(t));
 const DESKS = [
   { id: 'front', label: 'Front Page' },
   { id: 'sides', label: 'Every Side' },
-  { id: 'israel', label: 'Israel', match: has('Israel') },
-  { id: 'gaza', label: 'Gaza & West Bank', match: has('Gaza', 'Hostages', 'West Bank') },
-  { id: 'iran', label: 'Iran & Proxies', match: has('Iran', 'Hezbollah', 'Houthis') },
-  { id: 'antisemitism', label: 'Jewish World', match: has('Antisemitism', 'Jewish World') },
-  { id: 'osint', label: 'OSINT & Defense', match: a => a.desk === 'osint' },
+  { id: 'politics', label: 'US Politics', match: a => a.section === 'politics' },
+  { id: 'world', label: 'World', match: a => a.section === 'world' },
+  { id: 'business', label: 'Business', match: a => a.section === 'business' },
+  { id: 'tech', label: 'Tech & AI', match: a => a.section === 'tech' },
+  // Stories 3+ outlets on one side ran and none on the other did: what each side's readers may be missing.
+  { id: 'gaps', label: 'One-Sided', match: a => !!a.coverage?.oneSided, intro: true },
 ];
-const ODDS_DESKS = [{ id: 'mideast', label: 'Middle East' }];
+const ODDS_DESKS_ALL = [{ id: 'politics', label: 'Politics' }, { id: 'world', label: 'World' }, { id: 'economy', label: 'Economy' }, { id: 'tech', label: 'Tech' }];
+// ---- Israel mode ----
+const IL_RE = /\b(israel\w*|idf|netanyahu|knesset|jerusalem|tel aviv|mossad|gaza\w*|hamas|west bank|hostages?|hezbollah|houthi\w*|antisemit\w*)\b/i;
+const IL_ODDS_RE = /israel|iran|gaza|hamas|hezbollah|lebanon|houthi|netanyahu|knesset|west bank|idf|abraham accords|palestin/i;
+const ilTopic = re => a => re.test(a.title) || re.test(a.summary || '');
+const IL_DESKS = [
+  { id: 'front', label: 'Top Stories' },
+  { id: 'sides', label: 'Every Side' },
+  { id: 'gaza', label: 'Gaza & Hostages', match: ilTopic(/\b(gaza\w*|hamas|hostages?|rafah|captives?)\b/i) },
+  { id: 'iran', label: 'Iran', match: ilTopic(/\b(iran\w*|irgc|tehran|khamenei)\b/i) },
+  { id: 'north', label: 'Lebanon & North', match: ilTopic(/\b(hezbollah|lebanon|lebanese|beirut|syria\w*|golan)\b/i) },
+  { id: 'wb', label: 'West Bank', match: ilTopic(/\b(west bank|judea|samaria|settlers?|settlements?|jenin|nablus|ramallah|palestinian authority)\b/i) },
+  { id: 'ilpol', label: 'Politics', match: ilTopic(/\b(knesset|netanyahu|coalition|eisenkot|gantz|lapid|bennett|ben[- ]gvir|smotrich|election)\b/i) },
+  { id: 'jew', label: 'Jewish World', match: ilTopic(/\b(antisemit\w*|jews|jewish|synagogues?|zionis\w*|holocaust)\b/i) },
+  { id: 'gaps', label: 'One-Sided', match: a => !!a.coverage?.oneSided },
+];
+if (ISRAEL) DESKS.splice(0, DESKS.length, ...IL_DESKS);
+const ODDS_DESKS = ISRAEL ? [{ id: 'israel', label: 'Israel' }] : ODDS_DESKS_ALL;
+// Narrow an edition to Israel: its stories, its side-by-side comparisons, its markets.
+function forMode(e) {
+  if (!ISRAEL || !e || e.error) return e;
+  const isIl = a => (a.tags || []).includes('Israel') || IL_RE.test(a.title);
+  return { ...e,
+    articles: e.articles.filter(isIl),
+    spin: (e.spin || []).filter(c => c.outlets.filter(o => IL_RE.test(o.title)).length >= c.outlets.length / 2),
+    odds: (e.odds || []).filter(m => IL_ODDS_RE.test(m.title)).map(m => ({ ...m, desk: 'israel' })),
+  };
+}
+const DESK_KEY = ISRAEL ? 'ilDesk' : 'desk';
 const SLOT_HOURS = [6, 12, 18];
 // Visitor metrics (GoatCounter: free, no cookies). Set to your GoatCounter code, e.g. 'overwatch-news'.
 const GOATCOUNTER = ''; // GoatCounter was never set up; visitors are counted by Vercel Web Analytics instead
 const LEANS = ['far left', 'left', 'lean left', 'center', 'lean right', 'right', 'far right'];
 const LEAN_COLORS = { 'far left': '#1e2f8a', left: '#1d4ed8', 'lean left': '#5b8def', center: '#6b7280', 'lean right': '#e06055', right: '#c42a1c', 'far right': '#7a1610' };
 
-const state = { scan: { url: '', text: '', error: '', result: null, filter: null, full: false, ai: {} }, desk: initialDesk(), topic: null, oddsDesk: load('oddsDesk', 'mideast'), edition: null, retryAt: 0 };
+const state = { scan: { url: '', text: '', error: '', result: null, filter: null, full: false, ai: {} }, desk: initialDesk(), topic: null, oddsDesk: ISRAEL ? 'israel' : load('oddsDesk', 'politics'), edition: null, retryAt: 0 };
 // The Bias Check has its own address (#bias-check) so it can be opened and shared as a page.
 function initialDesk() {
-  const d = load('desk', 'front');
+  const d = load(DESK_KEY, 'front');
   return DESKS.some(x => x.id === d) && d !== 'scan' ? d : 'front';
 }
 function setTheme(t) {
@@ -713,7 +809,7 @@ const reg = a => { byLink.set(a.link, a); return a.link; };
 function kicker(a) {
   const kind = articleKind(a);
   const dot = a.lean ? `<i class="ldot" style="background:${LEAN_COLORS[a.lean]}" title="${esc(a.source)} is rated ${esc(a.lean)}"></i>` : '';
-  return `<div class="kicker">${kind ? `<span class="kind">${kind}</span>` : ''}<span class="src">${dot}${esc(a.source)}</span>${lock(a)}<span class="t">${ago(a.published)}</span>${gradeChip(a)}${compareFlag(a)}</div>`;
+  return `<div class="kicker">${kind ? `<span class="kind">${kind}</span>` : ''}<span class="src">${dot}${esc(a.source)}</span>${lock(a)}<span class="t">${ago(a.published)}</span>${gradeChip(a)}${covChip(a)}${compareFlag(a)}</div>`;
 }
 const imgTag = a => a.image ? `<img src="${esc(a.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onload="if (this.naturalWidth && this.naturalWidth < 300) imgFailed(this)" onerror="imgFailed(this)">` : '';
 // A dead image link drops that picture; if it was a top-of-page slot, re-lay out so a story with a working picture leads.
@@ -745,7 +841,10 @@ function renderFeed() {
   renderSpin();
   if (state.desk === 'sides') { $('feed').innerHTML = everySide(99); return; }
   const list = filtered();
-  if (!list.length) { $('feed').innerHTML = `<div class="empty">No stories on this filter in the current edition.</div>`; return; }
+  if (state.desk === 'front' && !state.topic && !ISRAEL) { $('feed').innerHTML = renderFront(list); return; }
+  if (!list.length) { $('feed').innerHTML = state.desk === 'gaps'
+    ? `<p class="desk-intro">Stories that three or more outlets on one side ran and no outlet on the other side did.</p><div class="empty">Nothing one-sided right now: every big story this edition was covered by both sides.</div>`
+    : `<div class="empty">No stories on this filter in the current edition.</div>`; return; }
   // Each story appears once on the page: take() hands out stories in ranked order and remembers them.
   const used = new Set();
   const take = (pool, n, ok = () => true) => {
@@ -758,7 +857,8 @@ function renderFeed() {
   const subs = take(list, 2, hasImg);
   const rail = take(list, 9);
 
-  let html = (state.desk === 'front' ? everySide(5) : '') + `<div class="top">
+  const gapIntro = state.desk === 'gaps' ? `<p class="desk-intro">Stories that three or more outlets on one side ran and no outlet on the other side did, as of this edition. If you only read one side, these are the ones you'd miss.</p>` : '';
+  let html = gapIntro + (state.desk === 'front' ? everySide(5) : '') + `<div class="top">
       <article class="hero">
         ${link(lead, imgTag(lead))}
         ${link(lead, `<h1>${esc(lead.title)}</h1>`)}
@@ -783,6 +883,89 @@ function renderFeed() {
     html += section('More headlines', list, null, 8, 60);
   }
   $('feed').innerHTML = html;
+}
+// Israel mode side boxes: framing in Israel's own terms, and who is covering it.
+function renderIsraelBoxes() {
+  const all = state.edition.articles;
+  let pi = 0, pp = 0;
+  for (const a of all) {
+    const f = headlineScan(a).findings.filter(x => !x.quoted && x.topic === 'israel');
+    const r = f.filter(x => x.side === 'right').length, l = f.filter(x => x.side === 'left').length;
+    if (r > l) pi++; else if (l > r) pp++;
+  }
+  const n = { left: 0, center: 0, right: 0 };
+  for (const a of all) { const sd = outletSide(a.lean); if (sd) n[sd]++; }
+  const bar = parts => `<div class="il-meter">${parts.map(([v, c]) => `<span style="flex:${v || 0.0001};background:${c}"></span>`).join('')}</div>`;
+  $('ilFraming').hidden = $('ilWho').hidden = false;
+  $('ilFraming').innerHTML = `<h2>How it's framed today</h2>${bar([[pp, '#15803d'], [pi, 'var(--brand)']])}
+    <div class="il-leg"><span style="color:#15803d">Pro-Palestinian ${pp}</span><span style="color:var(--brand)">Pro-Israel ${pi}</span></div>
+    <p class="box-sub">${pp + pi} of ${all.length} headlines use wording one side prefers ("occupied territories" vs "Judea and Samaria", "militants" vs "terror group"). Quotes don't count.</p>`;
+  $('ilWho').innerHTML = `<h2>Who's covering it</h2>${bar([[n.left, 'var(--left)'], [n.center, 'var(--center)'], [n.right, 'var(--right)']])}
+    <div class="il-leg"><span style="color:var(--left)">Left ${n.left}</span><span>Center ${n.center}</span><span style="color:var(--right)">Right ${n.right}</span></div>
+    <p class="box-sub">${all.length} stories this edition · ${all.filter(a => a.coverage?.oneSided).length} covered by one side only.</p>`;
+}
+
+// ---------- Front page: each section in its own clearly labeled block ----------
+const SECTION_INFO = {
+  politics: { label: 'US Politics', blurb: 'Washington, the courts, elections' },
+  world: { label: 'World', blurb: 'Wars, diplomacy, every region' },
+  business: { label: 'Business', blurb: 'Markets, the economy, companies' },
+  tech: { label: 'Tech & AI', blurb: 'AI, Big Tech, cyber, space' },
+};
+function renderFront(list) {
+  const used = new Set();
+  const take = (pool, n, ok = () => true) => {
+    const out = [];
+    for (const a of pool) { if (out.length >= n) break; if (!used.has(a) && ok(a)) { used.add(a); out.push(a); } }
+    return out;
+  };
+  const hasImg = a => !!a.image;
+  const ids = Object.keys(SECTION_INFO);
+  const pools = Object.fromEntries(ids.map(id => [id, list.filter(a => a.section === id)]));
+
+  // 1. The top story of each section, side by side, so the day reads at a glance.
+  const tops = ids.map(id => ({ id, a: take(pools[id], 1, hasImg)[0] || take(pools[id], 1)[0] })).filter(t => t.a);
+  let html = `<section class="fp-band"><div class="fp-label">The top story in each section</div><div class="fp-tops">${tops.map(({ id, a }) =>
+    `<article class="fp-top sec-${id}"><button class="fp-tag" data-desk="${id}">${SECTION_INFO[id].label}</button>${link(a, imgTag(a))}${link(a, `<h3>${esc(a.title)}</h3>`)}${kicker(a)}</article>`).join('')}</div></section>`;
+
+  // 2. Every Side: its own band.
+  html += `<section class="fp-band fp-sides">${everySide(3)}</section>`;
+
+  // 3. One block per section: lead + cards on the left, a headline list on the right.
+  for (const id of ids) {
+    const pool = pools[id];
+    const lead = take(pool, 1, hasImg)[0];
+    const cards = take(pool, 3, hasImg);
+    const rows = take(pool, 6);
+    if (!lead && !rows.length) continue;
+    const extra = id === 'business' ? marketsBox() : '';
+    html += `<section class="fp-sec sec-${id}">
+      <div class="fp-sec-h"><h2>${SECTION_INFO[id].label}</h2><span>${SECTION_INFO[id].blurb}</span><button data-desk="${id}">All ${pool.length} stories ›</button></div>
+      <div class="fp-sec-body">
+        <div class="fp-main">
+          ${lead ? `<article class="fp-lead">${link(lead, imgTag(lead))}<div>${link(lead, `<h3>${esc(lead.title)}</h3>`)}${lead.summary ? `<p>${esc(lead.summary)}</p>` : ''}${kicker(lead)}</div></article>` : ''}
+          ${cards.length ? `<div class="cards three">${cards.map(card).join('')}</div>` : ''}
+        </div>
+        <div class="fp-side">${extra}<div class="list">${rows.map(row).join('')}</div></div>
+      </div>
+    </section>`;
+  }
+
+  // 4. One-sided stories, when there are any.
+  const gaps = list.filter(a => a.coverage?.oneSided && !used.has(a)).slice(0, 4);
+  if (gaps.length) html += `<section class="fp-sec sec-gaps"><div class="fp-sec-h"><h2>One-Sided</h2><span>Only one side is covering these</span><button data-desk="gaps">All ›</button></div><div class="cards">${gaps.map(card).join('')}</div></section>`;
+
+  // 5. Israel has its own page.
+  const il = list.filter(a => a.tags.includes('Israel')).length;
+  html += `<a class="fp-israel" href="/israel"><span class="fp-israel-k">JNMC Israel</span><b>${il} Israel stories this edition, every side, its own odds</b><span class="go">Open the Israel page →</span></a>`;
+  return html;
+}
+// Prices on the Business block (same numbers as the strip under the menu).
+function marketsBox() {
+  const t = state.edition.ticker || [];
+  if (!t.length) return '';
+  const num = (x, v) => (x.prefix || '') + v.toLocaleString(undefined, { maximumFractionDigits: v >= 1000 ? 0 : 2 }) + (x.unit || '');
+  return `<div class="mkts"><div class="mkts-h">Markets today</div>${t.map(x => `<div class="mkt-r"><span>${esc(x.name)}</span><b>${num(x, x.price)}</b>${x.change == null ? '<i></i>' : `<i class="${x.change > 0 ? 'up' : x.change < 0 ? 'down' : ''}">${x.change > 0 ? '+' : ''}${x.change.toFixed(2)}%</i>`}</div>`).join('')}<small>Prices via CNBC, delayed. Not investment advice.</small></div>`;
 }
 const card = a => `<article class="card">${link(a, imgTag(a))}${link(a, `<h3>${esc(a.title)}</h3>`)}${kicker(a)}</article>`;
 const row = a => `<div class="row${a.image ? ' has-th' : ''}">${a.image ? link(a, `<span class="th">${imgTag(a)}</span>`) : ''}<div>${link(a, `<h4>${esc(a.title)}</h4>`)}${kicker(a)}</div></div>`;
@@ -1096,14 +1279,20 @@ function wordGrade(a) {
   const n = side => f.filter(x => x.side === side).length;
   const l = n('left'), r = n('right'), ld = n('loaded');
   const side = l > r ? 'left' : r > l ? 'right' : l ? 'mixed' : ld ? 'loaded' : 'neutral';
-  const label = { left: 'Left-coded wording', right: 'Right-coded wording', mixed: 'Mixed wording', loaded: 'Loaded wording', neutral: 'Neutral wording' }[side];
+  // "Left" and "right" mean different things by topic: pro-Palestinian vs pro-Israel, pro-worker vs
+  // pro-business, tech-critical vs pro-industry. Label the grade in the terms of the topic its words come from.
+  const T = BiasScanner.TOPIC_SIDES;
+  const sided = f.filter(x => x.side === side);
+  const topic = sided.length ? Object.entries(sided.reduce((m, x) => (m[x.topic] = (m[x.topic] || 0) + 1, m), {})).sort((a, b) => b[1] - a[1])[0][0] : 'any';
+  const label = side === 'left' || side === 'right' ? `${(T[topic] || T.any)[side]} wording` : { mixed: 'Mixed wording', loaded: 'Loaded wording', neutral: 'Neutral wording' }[side];
   const words = [...new Set(f.map(x => x.text.toLowerCase()))].slice(0, 4);
-  return { side, label, words };
+  return { side, label, words, topic, about: (T[topic] || T.any).about };
 }
 function gradeChip(a) {
   const g = wordGrade(a);
   const why = `Graded on this story's own words (headline + summary), not on who wrote it. Quotes don't count.` +
     (g.words.length ? ` Flagged: ${g.words.map(w => `"${w}"`).join(', ')}.` : ' No slanted or loaded words found.') +
+    (g.side === 'left' || g.side === 'right' ? ` ${g.about}` : '') +
     (a.lean ? ` The outlet overall is rated ${a.lean}.` : '');
   return `<span class="wg wg-${g.side}" title="${esc(why)}">${g.label}</span>`;
 }
@@ -1143,6 +1332,15 @@ function together(a) {
 }
 
 // Stories other outlets also covered get a "Compare" link; the rest a quieter "Bias check".
+// Coverage gap: how many left / center / right outlets ran this story (counted across the whole edition).
+function covChip(a) {
+  const c = a.coverage;
+  if (!c || c.outlets < 2) return '';
+  const tip = `${c.outlets} outlets ran this story: ${c.left} left-leaning, ${c.center} center, ${c.right} right-leaning (${c.sources.join(', ')}).` +
+    (c.oneSided ? ` Only ${c.oneSided}-leaning outlets are covering it so far.` : '');
+  const bar = ['left', 'center', 'right'].map(k => c[k] ? `<i class="cv-${k}" style="flex:${c[k]}"></i>` : '').join('');
+  return `<span class="cov${c.oneSided ? ' cov-one' : ''}" title="${esc(tip)}"><span class="cv-bar">${bar}</span>${c.oneSided ? `Only the ${c.oneSided} covering` : `${c.left}·${c.center}·${c.right}`}</span>`;
+}
 const compareFlag = a => { const c = sameStory(a); return c ? `<button class="k-act cmp" data-check="${esc(a.link)}">Compare ${c.outlets.length} outlets</button>` : ''; };
 
 const sameStory = a => (state.edition.spin || []).find(c => c.outlets.some(o => o.link === a.link));
@@ -1390,20 +1588,23 @@ function renderOdds() {
 }
 
 function renderTicker() {
-  const items = state.edition.odds.slice(0, 18).map(m => {
+  const num = (t, v) => (t.prefix || '') + v.toLocaleString(undefined, { maximumFractionDigits: v >= 1000 ? 0 : 2 }) + (t.unit || '');
+  const prices = (state.edition.ticker || []).map(t => `<span class="ticker-item"><b>${esc(t.name)}</b> ${num(t, t.price)} ${t.change == null ? '' : `<span class="chg ${t.change > 0 ? 'up' : t.change < 0 ? 'down' : 'flat'}">${t.change > 0 ? '▲' : t.change < 0 ? '▼' : ''}${Math.abs(t.change).toFixed(2)}%</span>`}</span>`).join('');
+  const odds = state.edition.odds.slice(0, 18).map(m => {
     const o = m.outcomes[0];
     return `<span class="ticker-item">${esc(m.title)} <b>${esc(m.binary ? '' : o.name + ' ')}${fmtPct(o.chance)}</b> ${chg(o.change)}</span>`;
   }).join('');
+  const items = prices + odds;
   $('tickerTrack').innerHTML = items + items; // doubled for seamless loop
 }
 
 function goDesk(id) {
   state.desk = id;
-  if (id !== 'scan') save('desk', id);
+  if (id !== 'scan') save(DESK_KEY, id);
   history.replaceState(null, '', id === 'scan' ? '#bias-check' : location.pathname + location.search);
   renderChrome();
 }
-addEventListener('hashchange', () => { goDesk(load('desk', 'front')); renderFeed(); });
+addEventListener('hashchange', () => { goDesk(load(DESK_KEY, 'front')); renderFeed(); });
 
 function renderChrome() {
   document.body.classList.toggle('tool', state.desk === 'scan');
@@ -1412,7 +1613,9 @@ function renderChrome() {
   $('mastEd').textContent = e.name;
   const slotHour = new Date(e.slot).getHours();
   $('slots').innerHTML = SLOT_HOURS.map(h => `<span class="slot ${h === slotHour ? 'now' : h < slotHour ? 'past' : ''}">${String(h).padStart(2, '0')}:00</span>`).join('');
-  $('desks').innerHTML = DESKS.map(d => `<button class="${d.id === state.desk ? 'on' : ''}" data-desk="${d.id}">${d.label}</button>`).join('');
+  $('desks').innerHTML = DESKS.map(d => `<button class="${d.id === state.desk ? 'on' : ''}" data-desk="${d.id}">${d.label}</button>`).join('') +
+    (ISRAEL ? `<a class="to-israel" href="/">← All news</a>` : `<a class="to-israel" href="/israel">Israel <span aria-hidden="true">→</span></a>`);
+  if (ISRAEL) renderIsraelBoxes();
   $('chips').style.display = state.desk === 'scan' ? 'none' : '';
   // The bar under the menu lists the stories we matched across outlets today; each opens its comparison.
   const spin = e.spin || [];
@@ -1555,7 +1758,7 @@ async function fetchEdition() {
     if (!state.edition) {
       const saved = await fetch('edition.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).catch(() => null);
       // Only show the saved copy if it's recent; otherwise wait for the live build rather than show old news.
-      if (saved && !saved.error && Date.now() - saved.builtAt < 3 * 36e5) { state.edition = saved; state.waitingLive = true; renderChrome(); renderFeed(); renderSpin(); renderOdds(); renderTicker(); tickClock(); }
+      if (saved && !saved.error && Date.now() - saved.builtAt < 3 * 36e5) { state.edition = forMode(saved); state.waitingLive = true; renderChrome(); renderFeed(); renderSpin(); renderOdds(); renderTicker(); tickClock(); }
       else $('feed').innerHTML = `<div class="empty"><span class="spinner"></span> Getting the latest news…</div>`;
     }
     let e = await fetch('api/edition').then(r => (r.ok ? r.json() : null)).catch(() => null);
@@ -1563,7 +1766,7 @@ async function fetchEdition() {
     if (e.error) throw new Error(e.error);
     state.waitingLive = false;
     if (state.edition && state.edition.builtAt >= e.builtAt) { fetching = false; tickClock(); return; } // nothing new
-    state.edition = e;
+    state.edition = forMode(e);
     if (Date.now() - e.builtAt > 15 * 60000) state.retryAt = Date.now() + 20000; // got an older cached copy; a fresh one is being built
     renderChrome(); renderFeed(); renderSpin(); renderOdds(); renderTicker();
   } catch (err) {

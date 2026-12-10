@@ -33,5 +33,18 @@
       "path": "/api/edition",
       "schedule": "0 4 * * *"
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/israel",
+      "destination": "/index.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/israel.html",
+      "destination": "/israel",
+      "permanent": false
+    }
   ]
 }
