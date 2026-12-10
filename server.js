@@ -607,7 +607,7 @@ const readBody = req => new Promise((resolve, reject) => {
 
 // ---------- http (local only) ----------
 
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png' };
 
 function serve() {
   http.createServer(async (req, res) => {
