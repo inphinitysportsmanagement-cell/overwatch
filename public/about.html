@@ -20,6 +20,8 @@
   .mast { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; padding: 14px 0 8px; }
   .mast-side { font-size: 13px; color: var(--muted); padding-bottom: 10px; }
   .mast-r { text-align: right; }
+  .fb-btn { display: inline-block; margin-bottom: 6px; font: 700 12px/1 var(--sans); padding: 6px 10px; border: 1px solid var(--text); text-decoration: none; }
+  .mast-side b { display: block; }
   .mast-r a { font-family: var(--sans); font-weight: 700; color: var(--brand); text-decoration: none; }
   .nameplate { font-family: 'Playfair Display', var(--serif); font-weight: 900; font-size: 64px; line-height: 1; text-decoration: none; }
   .rule { border-top: 1px solid var(--text); border-bottom: 3px double var(--text); height: 5px; }
@@ -49,7 +51,7 @@
 </head>
 <body>
 <header class="wrap mast">
-  <div class="mast-side"><b id="today"></b></div>
+  <div class="mast-side"><a class="fb-btn" href="https://form.jotform.com/263435052962054" target="_blank" rel="noopener">✎ Feedback</a><b id="today"></b></div>
   <a class="nameplate" href="./" aria-label="JNMC home">JNMC</a>
   <div class="mast-side mast-r"><a href="./">← Back to the news</a></div>
 </header>

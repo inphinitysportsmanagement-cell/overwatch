@@ -731,12 +731,24 @@ if (ISRAEL) { document.documentElement.classList.add('il'); document.title = 'Is
   .es-o .es-src { grid-column: 2; margin-left: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .es-o .wg, .es-o .lock, .es-o .cov { grid-column: 1 / -1; justify-self: start; margin-left: 0; }
   .es-o .es-t { grid-column: 1 / -1; }
+
+  /* feedback: button in the top-left corner, form in a popup (answers go to Jotform) */
+  .fb-btn { align-self: flex-start; margin-bottom: 6px; font: 700 12px/1 var(--sans); padding: 6px 10px; border: 1px solid var(--text); color: var(--text); background: none; cursor: pointer; }
+  .fb-btn:hover { background: var(--text); color: var(--bg, #fff); }
+  html.il .fb-btn { border-color: var(--brand); color: var(--brand); }
+  .fb-bg { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 90; }
+  .fb-modal { position: fixed; z-index: 91; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(560px, 94vw); height: min(720px, 90vh); background: #fff; display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+  .fb-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid #ddd; color: #111; font-family: var(--sans); }
+  .fb-head button { font-size: 18px; background: none; border: 0; cursor: pointer; color: #111; }
+  .fb-modal iframe { flex: 1; width: 100%; border: 0; }
+  .fb-modal[hidden], .fb-bg[hidden] { display: none; }
+  @media (max-width: 760px) { .fb-btn { margin: 0 6px 0 0; align-self: center; } }
 </style>
 </head>
 <body>
 <header class="masthead">
   <div class="wrap mast">
-    <div class="mast-side mast-l"><span id="today"></span><span class="mast-ed" id="mastEd"></span></div>
+    <div class="mast-side mast-l"><button class="fb-btn" data-feedback>✎ Feedback</button><span id="today"></span><span class="mast-ed" id="mastEd"></span></div>
     <a class="nameplate" href="./" aria-label="JNMC home">JNMC</a>
     <div class="mast-side mast-r" id="mastR">Jewish Network for<br>Media Correctness</div>
   </div>
@@ -780,6 +792,11 @@ if (ISRAEL) { document.documentElement.classList.add('il'); document.title = 'Is
   </div>
 </footer>
 <div class="toast" id="toast"></div>
+<div class="fb-bg" id="fbBg" hidden data-feedback-close></div>
+<div class="fb-modal" id="fbModal" hidden role="dialog" aria-modal="true" aria-label="Send feedback">
+  <div class="fb-head"><b>Send feedback</b><button data-feedback-close aria-label="Close">✕</button></div>
+  <iframe id="fbFrame" title="Feedback form" data-src="https://form.jotform.com/263435052962054"></iframe>
+</div>
 <div class="reader-bg" data-close-reader></div>
 <div class="reader" id="reader" role="dialog" aria-modal="true" aria-label="Article reader"></div>
 
@@ -1871,6 +1888,16 @@ setTheme(document.documentElement.dataset.theme || 'light');
 tickClock(); setInterval(tickClock, 1000);
 fetchEdition();
 startMetrics();
+// Feedback popup: the form loads only when someone opens it.
+function feedback(open) {
+  $('fbBg').hidden = $('fbModal').hidden = !open;
+  if (open && !$('fbFrame').src) $('fbFrame').src = $('fbFrame').dataset.src;
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-feedback]')) { e.preventDefault(); feedback(true); }
+  else if (e.target.closest('[data-feedback-close]')) feedback(false);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('fbModal').hidden) feedback(false); });
 </script>
 </body>
 </html>
