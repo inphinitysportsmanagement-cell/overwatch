@@ -733,7 +733,8 @@ if (ISRAEL) { document.documentElement.classList.add('il'); document.title = 'Is
   .es-o .es-t { grid-column: 1 / -1; }
 
   /* feedback: button in the top-left corner, form in a popup (answers go to Jotform) */
-  .fb-btn { align-self: flex-start; margin-bottom: 6px; font: 700 12px/1 var(--sans); padding: 6px 10px; border: 1px solid var(--text); color: var(--text); background: none; cursor: pointer; }
+  .mast-r .fb-btn { font-style: normal; }
+  .fb-btn { margin-bottom: 6px; font: 700 12px/1 var(--sans); padding: 6px 10px; border: 1px solid var(--text); color: var(--text); background: none; cursor: pointer; }
   .fb-btn:hover { background: var(--text); color: var(--bg, #fff); }
   html.il .fb-btn { border-color: var(--brand); color: var(--brand); }
   .fb-bg { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 90; }
@@ -742,15 +743,16 @@ if (ISRAEL) { document.documentElement.classList.add('il'); document.title = 'Is
   .fb-head button { font-size: 18px; background: none; border: 0; cursor: pointer; color: #111; }
   .fb-modal iframe { flex: 1; width: 100%; border: 0; }
   .fb-modal[hidden], .fb-bg[hidden] { display: none; }
+  @media (max-width: 760px) { .mast-side.mast-r { display: block; order: 3; text-align: center; padding-bottom: 6px; } }
   @media (max-width: 760px) { .fb-btn { margin: 0 6px 0 0; align-self: center; } }
 </style>
 </head>
 <body>
 <header class="masthead">
   <div class="wrap mast">
-    <div class="mast-side mast-l"><button class="fb-btn" data-feedback>✎ Feedback</button><span id="today"></span><span class="mast-ed" id="mastEd"></span></div>
+    <div class="mast-side mast-l"><span id="today"></span><span class="mast-ed" id="mastEd"></span></div>
     <a class="nameplate" href="./" aria-label="JNMC home">JNMC</a>
-    <div class="mast-side mast-r" id="mastR">Jewish Network for<br>Media Correctness</div>
+    <div class="mast-side mast-r" id="mastR"><button class="fb-btn" data-feedback>✎ Feedback</button></div>
   </div>
 </header>
 <div class="navrow"><div class="wrap navwrap"><div class="nav-start" aria-hidden="true"></div><nav class="desks" id="desks" aria-label="Sections"></nav>
@@ -800,7 +802,7 @@ if (ISRAEL) { document.documentElement.classList.add('il'); document.title = 'Is
 <div class="reader-bg" data-close-reader></div>
 <div class="reader" id="reader" role="dialog" aria-modal="true" aria-label="Article reader"></div>
 
-<script>if (ISRAEL) { document.querySelector('.nameplate').textContent = 'Israel'; document.querySelector('.nameplate').setAttribute('href', '/israel'); document.getElementById('mastR').innerHTML = 'A JNMC edition<br><a href="/" style="font-style:normal;font-weight:700">← All news</a>'; }</script>
+<script>if (ISRAEL) { document.querySelector('.nameplate').textContent = 'Israel'; document.querySelector('.nameplate').setAttribute('href', '/israel'); document.getElementById('mastR').insertAdjacentHTML('afterbegin', '<a href="/" style="font-style:normal;font-weight:700;margin-right:12px">← All news</a>'); }</script>
 <script src="scanner.js"></script>
 <script type="module" src="account.js"></script>
 <script>
