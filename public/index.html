@@ -678,6 +678,56 @@ if (ISRAEL) { document.documentElement.classList.add('il'); document.title = 'Is
   /* Israel: far right of the menu, its own page */
   nav.desks .to-israel { margin-left: auto; display: flex; align-items: center; gap: 6px; padding: 0 14px; font-weight: 800; font-size: 14px; color: #fff; background: #0b2a5b; white-space: nowrap; }
   nav.desks .to-israel:hover { background: #12408a; }
+
+  /* ---- layout polish: centered headlines, tidy menu, ticker, story meta ---- */
+  .navwrap { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; }
+  .navwrap nav.desks { flex: none; justify-content: center; }
+  .nav-end { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+  .nav-end .to-israel { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 14px; font-weight: 800; font-size: 13.5px; color: #fff; background: #0b2a5b; white-space: nowrap; }
+  .nav-end .to-israel:hover { background: #12408a; }
+  html.il .nav-end .to-israel { background: #fff; color: #0b2a5b; }
+  @media (max-width: 1100px) {
+    .navwrap { grid-template-columns: minmax(0, 1fr) auto; }
+    .nav-start { display: none; }
+    .navwrap nav.desks { justify-content: flex-start; min-width: 0; }
+  }
+  .ticker { position: relative; }
+  .ticker-label { position: relative; z-index: 2; background: var(--panel-2); height: 100%; box-shadow: 8px 0 8px var(--panel-2); }
+  html.il .ticker-label { color: var(--brand); }
+
+  .kicker { row-gap: 4px; }
+  .kicker .k-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; flex-basis: 100%; }
+  .kicker .k-tags:empty { display: none; }
+  .kicker .k-tags .wg, .kicker .k-tags .cov { margin-left: 0; }
+  .kicker .k-act { margin-left: 0; }
+
+  /* centered headlines */
+  .fp-label, .fp-top, .card, .fp-lead > div, .hero, .es-h, .fp-sec-h { text-align: center; }
+  .fp-top .kicker, .card .kicker, .fp-lead .kicker, .hero .kicker { justify-content: center; }
+  .fp-top .k-tags, .card .k-tags, .fp-lead .k-tags, .hero .k-tags { justify-content: center; }
+  .fp-top .fp-tag { margin: 0 auto; }
+  .fp-lead { align-items: center; }
+  .fp-sec-h { display: grid; justify-items: center; gap: 2px; }
+  .fp-sec-h button { margin: 4px 0 0; }
+  .es-h { flex-direction: column; align-items: center; }
+  .es-h p { margin: 0 auto; }
+  .hero h1 { margin-left: auto; margin-right: auto; max-width: 900px; }
+  /* quieter story meta: only flag wording when there's something to flag */
+  .wg.wg-neutral { display: none; }
+  .after-top { padding-top: 24px; }
+  /* headline list beside each front-page section: one column, small square photo */
+  .fp-side .list { display: block; columns: auto; }
+  .fp-side .row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); text-align: left; }
+  .fp-side .row.has-th { grid-template-columns: minmax(0, 1fr) 72px; }
+  .fp-side .row .th { width: 72px; aspect-ratio: 1; order: 2; }
+  .fp-side .row .th img { width: 100%; height: 100%; object-fit: cover; }
+  .fp-side .row h4 { font-size: 15.5px; line-height: 1.28; margin: 0; }
+  .es-title { text-align: center; }
+  .es-o { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 6px; row-gap: 2px; }
+  .es-o .lean { grid-column: 1; }
+  .es-o .es-src { grid-column: 2; margin-left: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .es-o .wg, .es-o .lock, .es-o .cov { grid-column: 1 / -1; justify-self: start; margin-left: 0; }
+  .es-o .es-t { grid-column: 1 / -1; }
 </style>
 </head>
 <body>
@@ -688,9 +738,9 @@ if (ISRAEL) { document.documentElement.classList.add('il'); document.title = 'Is
     <div class="mast-side mast-r" id="mastR">Jewish Network for<br>Media Correctness</div>
   </div>
 </header>
-<div class="navrow"><div class="wrap navwrap"><nav class="desks" id="desks" aria-label="Sections"></nav>
-  <div class="acct-wrap" id="acctSlot"></div>
-  <div class="theme-sw" role="group" aria-label="Colour mode"><button data-theme-set="light" title="Light">☀</button><button data-theme-set="grey" title="Grey">◐</button><button data-theme-set="dark" title="Dark">☾</button></div></div></div>
+<div class="navrow"><div class="wrap navwrap"><div class="nav-start" aria-hidden="true"></div><nav class="desks" id="desks" aria-label="Sections"></nav>
+  <div class="nav-end"><span id="navIsrael"></span><div class="acct-wrap" id="acctSlot"></div>
+  <div class="theme-sw" role="group" aria-label="Colour mode"><button data-theme-set="light" title="Light">☀</button><button data-theme-set="grey" title="Grey">◐</button><button data-theme-set="dark" title="Dark">☾</button></div></div></div></div>
 <div class="subbar"><div class="wrap"><div class="chips" id="chips"></div></div></div>
 <div class="ticker"><div class="ticker-label">MARKETS</div><div class="ticker-track" id="tickerTrack"></div></div>
 
@@ -809,7 +859,7 @@ const reg = a => { byLink.set(a.link, a); return a.link; };
 function kicker(a) {
   const kind = articleKind(a);
   const dot = a.lean ? `<i class="ldot" style="background:${LEAN_COLORS[a.lean]}" title="${esc(a.source)} is rated ${esc(a.lean)}"></i>` : '';
-  return `<div class="kicker">${kind ? `<span class="kind">${kind}</span>` : ''}<span class="src">${dot}${esc(a.source)}</span>${lock(a)}<span class="t">${ago(a.published)}</span>${gradeChip(a)}${covChip(a)}${compareFlag(a)}</div>`;
+  return `<div class="kicker">${kind ? `<span class="kind">${kind}</span>` : ''}<span class="src">${dot}${esc(a.source)}</span>${lock(a)}<span class="t">${ago(a.published)}</span><span class="k-tags">${gradeChip(a)}${covChip(a)}${compareFlag(a)}</span></div>`;
 }
 const imgTag = a => a.image ? `<img src="${esc(a.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onload="if (this.naturalWidth && this.naturalWidth < 300) imgFailed(this)" onerror="imgFailed(this)">` : '';
 // A dead image link drops that picture; if it was a top-of-page slot, re-lay out so a story with a working picture leads.
@@ -858,7 +908,7 @@ function renderFeed() {
   const rail = take(list, 9);
 
   const gapIntro = state.desk === 'gaps' ? `<p class="desk-intro">Stories that three or more outlets on one side ran and no outlet on the other side did, as of this edition. If you only read one side, these are the ones you'd miss.</p>` : '';
-  let html = gapIntro + (state.desk === 'front' ? everySide(5) : '') + `<div class="top">
+  let html = gapIntro + `<div class="top">
       <article class="hero">
         ${link(lead, imgTag(lead))}
         ${link(lead, `<h1>${esc(lead.title)}</h1>`)}
@@ -867,6 +917,8 @@ function renderFeed() {
       </article>
       <div class="rail"><h2 class="rail-h">Top headlines</h2>${rail.map(a => `<div class="rail-item${a.image ? ' has-th' : ''}">${a.image ? link(a, `<span class="th">${imgTag(a)}</span>`) : ''}<div>${link(a, `<h4>${esc(a.title)}</h4>`)}${kicker(a)}</div></div>`).join('')}</div>
     </div>`;
+  // The main headline comes first; the side-by-side comparisons follow it.
+  if (state.desk === 'front') html += `<div class="after-top">${everySide(5)}</div>`;
 
   const section = (title, pool, desk, cards, more) => {
     const c = take(pool, cards, hasImg), m = take(pool, more);
@@ -1613,8 +1665,8 @@ function renderChrome() {
   $('mastEd').textContent = e.name;
   const slotHour = new Date(e.slot).getHours();
   $('slots').innerHTML = SLOT_HOURS.map(h => `<span class="slot ${h === slotHour ? 'now' : h < slotHour ? 'past' : ''}">${String(h).padStart(2, '0')}:00</span>`).join('');
-  $('desks').innerHTML = DESKS.map(d => `<button class="${d.id === state.desk ? 'on' : ''}" data-desk="${d.id}">${d.label}</button>`).join('') +
-    (ISRAEL ? `<a class="to-israel" href="/">← All news</a>` : `<a class="to-israel" href="/israel">Israel <span aria-hidden="true">→</span></a>`);
+  $('desks').innerHTML = DESKS.map(d => `<button class="${d.id === state.desk ? 'on' : ''}" data-desk="${d.id}">${d.label}</button>`).join('');
+  $('navIsrael').innerHTML = (ISRAEL ? `<a class="to-israel" href="/">← All news</a>` : `<a class="to-israel" href="/israel">Israel <span aria-hidden="true">→</span></a>`);
   if (ISRAEL) renderIsraelBoxes();
   $('chips').style.display = state.desk === 'scan' ? 'none' : '';
   // The bar under the menu lists the stories we matched across outlets today; each opens its comparison.
