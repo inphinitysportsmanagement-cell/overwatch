@@ -8,7 +8,8 @@ const { buildEdition, currentSlot, CACHE_FILE } = require('../server');
 const { setAIDeadline } = require('../ai');
 
 const REFRESH_MIN = 15;
-const AI_BUDGET_MS = 35_000; // AI notes are a bonus: never let them hold up fresh news (the free AI can stall)
+const AI_BUDGET_MS = 35_000;
+const ANSWER_WITHIN_MS = 45_000; // past this, answer with the last good copy; the build keeps going for the next visitor // AI notes are a bonus: never let them hold up fresh news (the free AI can stall)
 
 let latest = null;   // kept between requests while this instance stays warm
 let building = null;
@@ -26,7 +27,13 @@ async function fresh() {
 
 module.exports = async (req, res) => {
   try {
-    const e = await fresh();
+    const build = fresh();
+    const e = await Promise.race([build, new Promise(r => setTimeout(() => r(null), ANSWER_WITHIN_MS))]);
+    if (!e) { // build is slow: don't keep the reader waiting
+      const old = latest || fallback();
+      if (old) { res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30'); return res.status(200).json({ ...old, stale: true }); }
+      return res.status(200).json(await build); // nothing at all to show yet: wait it out
+    }
     // After 15 min the next visitor still gets this copy instantly (for up to a week) while a new one builds.
     res.setHeader('Cache-Control', `public, max-age=0, s-maxage=${REFRESH_MIN * 60}, stale-while-revalidate=604800`);
     res.status(200).json(e);

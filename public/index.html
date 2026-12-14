@@ -1818,35 +1818,55 @@ function tickClock() {
   if (!state.edition) return;
   // The site rebuilds every 15 minutes; check for a newer build every 5 (and when the tab comes back into view).
   if (Date.now() >= (state.retryAt || 0)) { state.retryAt = Date.now() + 5 * 60000; if (state.loadedAt) fetchEdition(); else state.loadedAt = Date.now(); }
-  if (state.waitingLive && Date.now() - state.edition.builtAt > 60 * 6e4) { $('next').innerHTML = `<span class="spinner"></span> Getting the latest news…`; return; }
+  if (state.waitingLive && Date.now() - state.edition.builtAt > 15 * 6e4) { $('next').innerHTML = `<span class="spinner"></span> Getting the latest news…`; return; }
   const ago = Math.max(0, Math.round((Date.now() - state.edition.builtAt) / 6e4));
   $('next').innerHTML = `<b>Live</b> · updated ${ago < 1 ? 'just now' : ago < 60 ? ago + ' min ago' : Math.floor(ago / 60) + 'h ' + (ago % 60) + 'm ago'}`;
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && state.edition && Date.now() - state.edition.builtAt > 15 * 60000) fetchEdition(); });
 
 let fetching = false;
+const LIVE_WAIT_MS = 45000;   // never keep a reader waiting on a slow build longer than this
+const SHOW_OLD_AFTER_MS = 3000; // if the live news isn't here by then, show the last copy we have
+const getJSON = (url, ms, opts = {}) => fetch(url, { ...opts, signal: AbortSignal.timeout(ms) }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+function rememberEdition(e) { try { localStorage.setItem('ow.edition', JSON.stringify(e)); } catch {} } // instant open next visit
+function rememberedEdition() { try { return JSON.parse(localStorage.getItem('ow.edition')); } catch { return null; } }
+function showEdition(e, waiting) {
+  state.edition = forMode(e); state.waitingLive = waiting;
+  renderChrome(); renderFeed(); renderSpin(); renderOdds(); renderTicker(); tickClock();
+}
 async function fetchEdition() {
   if (fetching) return; fetching = true;
-  try {
-    // First visit: show the saved copy straight away (it loads instantly), then swap in the live build,
-    // which can take up to a minute right after the site is updated.
-    if (!state.edition) {
-      const saved = await fetch('edition.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).catch(() => null);
-      // Only show the saved copy if it's recent; otherwise wait for the live build rather than show old news.
-      if (saved && !saved.error && Date.now() - saved.builtAt < 3 * 36e5) { state.edition = forMode(saved); state.waitingLive = true; renderChrome(); renderFeed(); renderSpin(); renderOdds(); renderTicker(); tickClock(); }
-      else $('feed').innerHTML = `<div class="empty"><span class="spinner"></span> Getting the latest news…</div>`;
+  const firstLoad = !state.edition;
+  // Ask for the live news straight away; it's usually back in about a second.
+  const live = getJSON('api/edition', LIVE_WAIT_MS);
+  if (firstLoad) {
+    // Something to read right away if the live build is slow: this device's last copy, else the saved one.
+    const mine = rememberedEdition();
+    if (mine && !mine.error && mine.builtAt) showEdition(mine, true);
+    else $('feed').innerHTML = `<div class="empty"><span class="spinner"></span> Getting the latest news…</div>`;
+    const quick = await Promise.race([live, new Promise(r => setTimeout(() => r(undefined), SHOW_OLD_AFTER_MS))]);
+    if (quick === undefined && !state.edition) {
+      const saved = await getJSON('edition.json?t=' + Date.now(), 10000, { cache: 'no-store' });
+      if (saved && !saved.error && saved.builtAt && !state.edition) showEdition(saved, true);
     }
-    let e = await fetch('api/edition').then(r => (r.ok ? r.json() : null)).catch(() => null);
-    if (!e || e.error) e = await (await fetch('edition.json?t=' + Date.now(), { cache: 'no-store' })).json();
-    if (e.error) throw new Error(e.error);
-    state.waitingLive = false;
-    if (state.edition && state.edition.builtAt >= e.builtAt) { fetching = false; tickClock(); return; } // nothing new
-    state.edition = forMode(e);
+  }
+  try {
+    let e = await live;
+    if (!e || e.error) { // the live build failed or took too long: keep what's on screen, try again soon
+      if (!state.edition) {
+        e = await getJSON('edition.json?t=' + Date.now(), 10000, { cache: 'no-store' });
+        if (!e || e.error) throw new Error('the news server is busy');
+        showEdition(e, true);
+      }
+      setTimeout(() => { fetching = false; fetchEdition(); }, 20000); return;
+    }
+    rememberEdition(e);
+    if (state.edition && state.edition.builtAt >= e.builtAt) { state.waitingLive = false; fetching = false; tickClock(); return; } // nothing new
     if (Date.now() - e.builtAt > 15 * 60000) state.retryAt = Date.now() + 20000; // got an older cached copy; a fresh one is being built
-    renderChrome(); renderFeed(); renderSpin(); renderOdds(); renderTicker();
+    showEdition(e, false);
   } catch (err) {
-    if (!state.edition) $('feed').innerHTML = `<div class="empty">Couldn't load the edition (${esc(err.message)}). Retrying…</div>`;
-    setTimeout(() => { fetching = false; fetchEdition(); }, 30000); return;
+    if (!state.edition) $('feed').innerHTML = `<div class="empty">Couldn't load the news (${esc(err.message)}). Retrying…</div>`;
+    setTimeout(() => { fetching = false; fetchEdition(); }, 20000); return;
   }
   fetching = false;
 }
