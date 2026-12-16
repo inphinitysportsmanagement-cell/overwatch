@@ -649,8 +649,8 @@ if (ISRAEL) { document.documentElement.classList.add('il'); document.title = 'Is
 
   /* ---------- Calm top and column layout: one line of prices, a plain menu, thin rules, left-aligned text ---------- */
   .quotes { border-bottom: 1px solid var(--line); }
-  .quotes .wrap { display: flex; justify-content: center; gap: 4px 28px; height: 32px; align-items: center; overflow: hidden; white-space: nowrap; font: 500 12px var(--sans); color: var(--muted); }
-  .quote b { color: var(--text); font-weight: 600; } .quote i { font-style: normal; } .quote .up { color: var(--up); } .quote .down { color: var(--down); }
+  .quotes .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 28px; height: 32px; overflow: hidden; white-space: nowrap; font: 500 12px/32px var(--sans); color: var(--muted); }
+  .quote b { color: var(--text); font-weight: 600; } .quote:hover { color: var(--text); text-decoration: underline; } .quotes .q-src { color: var(--text); font-weight: 700; }
   .masthead { padding-top: 18px; }
   .mast { align-items: center; padding-bottom: 14px; }
   .mast-side { padding: 0; font: 400 13px/1.5 var(--sans); }
@@ -704,7 +704,8 @@ if (ISRAEL) { document.documentElement.classList.add('il'); document.title = 'Is
   @media (min-width: 761px) and (max-width: 1180px) { .fp-text { grid-template-columns: 1fr; } .fp-text .fp-brief:nth-child(2) { padding-top: 15px; border-top: 1px solid var(--line); } }
   @media (max-width: 1000px) { .navwrap { justify-content: flex-start; } .navwrap nav.desks { flex: 1; } .navwrap nav.desks button:first-child { padding-left: 0; } }
   @media (max-width: 760px) {
-    .quotes .wrap { justify-content: flex-start; gap: 20px; overflow-x: auto; scrollbar-width: none; }
+    .quotes .wrap > * { flex: none; }
+    .quotes .wrap { flex-wrap: nowrap; justify-content: flex-start; gap: 20px; overflow-x: auto; scrollbar-width: none; }
     .mast-l { white-space: nowrap; font-size: 12px; }
     .mast-r { gap: 13px; } .theme-sw button { width: 22px; } .mast-r > button { padding: 0; } .ocov-g { min-width: 56px; } .ocov { gap: 6px; }
     .masthead { padding-top: 12px; } .mast { gap: 6px; padding-bottom: 10px; }
@@ -720,7 +721,7 @@ if (ISRAEL) { document.documentElement.classList.add('il'); document.title = 'Is
 </style>
 </head>
 <body>
-<div class="quotes"><div class="wrap" id="quotes" aria-label="Markets"></div></div>
+<div class="quotes"><div class="wrap" id="quotes" aria-label="Polymarket odds"></div></div>
 <header class="masthead">
   <div class="wrap mast">
     <div class="mast-side mast-l"><span id="today"></span><span class="next" id="next"></span></div>
@@ -1647,10 +1648,18 @@ function renderOdds() {
   $('odds').innerHTML = list.length ? list.map(marketHtml).join('') + (all.length > list.length ? `<button class="odds-more" data-odds-all>Show ${all.length - list.length} more</button>` : '') : `<div class="empty">No open markets.</div>`;
 }
 
-// One still line of prices at the very top.
+// One still line of Polymarket odds at the very top: busiest markets first, one topic after another.
+const TICKER_SKIP = /tweets|divorce|affairs/i;
 function renderTicker() {
-  const num = (t, v) => (t.prefix || '') + v.toLocaleString(undefined, { maximumFractionDigits: v >= 1000 ? 0 : 2 }) + (t.unit || '');
-  $('quotes').innerHTML = (state.edition.ticker || []).slice(0, 7).map(t => `<span class="quote"><b>${esc(t.name)}</b> ${num(t, t.price)} ${t.change == null ? '' : `<i class="${t.change > 0 ? 'up' : t.change < 0 ? 'down' : ''}">${t.change > 0 ? '+' : ''}${t.change.toFixed(2)}%</i>`}</span>`).join('');
+  const open = state.edition.odds.filter(m => m.outcomes[0] && m.outcomes[0].chance >= 3 && m.outcomes[0].chance <= 97 && !TICKER_SKIP.test(m.title)); // skip the all-but-settled ones
+  const byDesk = ODDS_DESKS.map(d => open.filter(m => m.desk === d.id)), list = [];
+  for (let i = 0; list.length < 8 && byDesk.some(d => d[i]); i++) for (const d of byDesk) if (d[i]) list.push(d[i]);
+  $('quotes').parentElement.hidden = !list.length;
+  $('quotes').innerHTML = '<b class="q-src">Polymarket</b>' + list.slice(0, 8).map(m => {
+    const o = m.outcomes[0], dated = /\.\.\.\?$/.test(m.title); // "Iran airspace closure by...?" + "December 31, 2026"
+    const title = dated ? (m.binary ? m.title.replace(/( by)?\.\.\.\?$/, '?') : m.title.replace(/\.\.\.\?$/, ` ${o.name}?`)) : m.title;
+    return `<a class="quote" href="${esc(m.url)}" target="_blank" rel="noopener">${esc(title)} <b>${dated || m.binary ? '' : esc(o.name) + ' '}${fmtPct(o.chance)}</b>${o.change && Math.abs(o.change) >= .5 ? ' ' + chg(o.change) : ''}</a>`;
+  }).join('');
 }
 function goDesk(id) {
   state.desk = id;
