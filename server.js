@@ -651,6 +651,7 @@ function serve() {
       res.writeHead(e ? 200 : 503, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' });
       return res.end(JSON.stringify(e || { error: 'Edition not ready yet.' }));
     }
+    if (url.pathname === '/guess') url.pathname = '/guess.html'; // the daily game
     const file = path.join(__dirname, 'public', url.pathname === '/' || url.pathname === '/israel' ? 'index.html' : path.normalize(url.pathname)); // /israel = the same app in Israel mode
     if (!file.startsWith(path.join(__dirname, 'public'))) { res.writeHead(403); return res.end(); }
     fs.readFile(file, (err, data) => {

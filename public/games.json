@@ -1,0 +1,593 @@
+{
+ "start": "2026-12-16",
+ "days": {
+  "2026-12-16": [
+   {
+    "title": "Looks Like Democrats May Actually Hold People Accountable Over Epstein, Including Trump. We’ll See",
+    "source": "Daily Caller",
+    "lean": "lean right",
+    "rated": "AllSides",
+    "link": "https://dailycaller.com/2026/12/15/democrats-roadmap-epstein-files-oversight-robert-garcia-trump-administration",
+    "date": "2026-12-15"
+   },
+   {
+    "title": "Want Medicare for All? Start by making health care simpler",
+    "source": "Fortune",
+    "lean": "lean right",
+    "rated": "Media Bias/Fact Check",
+    "link": "https://fortune.com/2026/12/16/medicare-for-all-health-care-complexity-no-surprises-act/",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "Argentina and the US Sign a ‘Technology Prosperity Deal’ Focused on AI, Critical Minerals, and Space",
+    "source": "Wired",
+    "lean": "lean left",
+    "rated": "Media Bias/Fact Check",
+    "link": "https://www.wired.com/story/argentina-and-the-us-sign-a-technology-prosperity-deal-focused-on-ai-critical-minerals-and-space/",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "DOJ threatening social media companies to hand over user data of ICE critics",
+    "source": "NewsNation",
+    "lean": "center",
+    "rated": "AllSides",
+    "link": "https://www.newsnationnow.com/us-news/immigration/doj-threatening-social-media-companies-ice-critics/",
+    "date": "2026-12-15"
+   },
+   {
+    "title": "What does 2027 hold for the economy? Experts predict 6 key issues.",
+    "source": "CBS News",
+    "lean": "lean left",
+    "rated": "AllSides",
+    "link": "https://www.cbsnews.com/news/us-economy-2027-outlook-inflation-jobs-housing/",
+    "date": "2026-12-16"
+   }
+  ],
+  "2026-12-17": [
+   {
+    "title": "Republicans’ newest 2028 problem: Texas",
+    "source": "Politico",
+    "lean": "lean left",
+    "rated": "Media Bias/Fact Check",
+    "link": "https://www.politico.com/news/2026/12/16/texas-2028-battleground-swing-state-poll-01213261",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "Status check on Congress's final legislative push",
+    "source": "The Hill",
+    "lean": "center",
+    "rated": "AllSides",
+    "link": "https://thehill.com/newsletters/morning-report/6284016-house-senate-gop-status-check-ndaa-farm-bill-fisa-college-sports-trump-administration-g20/",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "How EU-India trade deal will make chocolate and diamonds cheaper",
+    "source": "Al Jazeera",
+    "lean": "lean left",
+    "rated": "AllSides",
+    "link": "https://www.aljazeera.com/video/newsfeed/2026/12/16/how-eu-india-trade-deal-will-make-chocolate-and-diamonds-cheaper?traffic_source=rss",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "FBI, Meta pull plug on overseas scam compounds targeting Americans in sweeping global crackdown",
+    "source": "Fox Business",
+    "lean": "lean right",
+    "rated": "Media Bias/Fact Check",
+    "link": "https://www.foxbusiness.com/technology/fbi-meta-pull-plug-overseas-scam-compounds-targeting-americans-sweeping-global-crackdown",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "He Was Once Jailed at Rikers. Now He Runs It.",
+    "source": "Mother Jones",
+    "lean": "left",
+    "rated": "AllSides",
+    "link": "https://www.motherjones.com/politics/2026/12/rikers-island-zohran-mamdani-jail-stanley-richards/",
+    "date": "2026-12-16"
+   }
+  ],
+  "2026-12-18": [
+   {
+    "title": "ICE Officers in San Francisco Have Been Using Heart Emojis in Place of Arrest Warrants",
+    "source": "Reason",
+    "lean": "lean right",
+    "rated": "Media Bias/Fact Check",
+    "link": "https://reason.com/2026/12/15/ice-officers-in-san-francisco-have-been-using-heart-emojis-in-place-of-arrest-warrants/",
+    "date": "2026-12-15"
+   },
+   {
+    "title": "Bootleggers sell access to Anthropic’s Claude in China",
+    "source": "Financial Times",
+    "lean": "center",
+    "rated": "Media Bias/Fact Check",
+    "link": "https://www.ft.com/content/d526e272-17b4-45c4-9ec2-408da36caf53?syn-25a6b1a6=1",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "Zelensky says he would be willing to step down if Russia ends war",
+    "source": "New York Post",
+    "lean": "right",
+    "rated": "AllSides",
+    "link": "https://nypost.com/2026/12/16/world-news/zelensky-says-he-would-be-willing-to-step-down-as-ukraine-president-if-russia-ends-war/",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "The surprising origins of America’s gerrymandering crisis",
+    "source": "Vox",
+    "lean": "left",
+    "rated": "AllSides",
+    "link": "https://www.vox.com/politics/514445/gerrymandering-redistricting-republican-reforms-bush-mcconnell",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "‘When it’s done right, the chair chooses the person’: Sonoco’s next CEO on rising from the night shift",
+    "source": "Fortune",
+    "lean": "lean right",
+    "rated": "Media Bias/Fact Check",
+    "link": "https://fortune.com/2026/12/16/sonoco-ceo-ernest-haynes-night-shift/",
+    "date": "2026-12-16"
+   }
+  ],
+  "2026-12-19": [
+   {
+    "title": "G20 exposes rifts between Trump and allies on Russia",
+    "source": "BBC",
+    "lean": "center",
+    "rated": "AllSides",
+    "link": "https://www.bbc.co.uk/news/videos/c6pv9gd1gg8ko?at_medium=RSS&at_campaign=rss",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "The March to the AI Companies' Control of AI Regulation",
+    "source": "Hot Air",
+    "lean": "right",
+    "rated": "AllSides",
+    "link": "https://hotair.com/david-strom/2026/12/15/the-march-to-the-ai-companies-control-of-ai-regulation-n3821933",
+    "date": "2026-12-15"
+   },
+   {
+    "title": "US plans to send additional troops to Guantanamo Bay for exercises: Sources",
+    "source": "ABC News",
+    "lean": "lean left",
+    "rated": "Media Bias/Fact Check",
+    "link": "https://abcnews.com/International/us-plans-send-additional-troops-guantanamo-bay-exercises/story?id=138962713",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "A Republican answer to the healthcare affordability crisis",
+    "source": "The Hill",
+    "lean": "center",
+    "rated": "AllSides",
+    "link": "https://thehill.com/opinion/healthcare/6280429-a-republican-answer-to-the-healthcare-affordability-crisis/",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "Copper Rebounds From One-Year Low on Risks to Chinese Imports",
+    "source": "Bloomberg",
+    "lean": "lean left",
+    "rated": "Media Bias/Fact Check",
+    "link": "https://www.bloomberg.com/news/articles/2026-12-16/copper-rebounds-from-one-year-low-on-risks-to-chinese-imports",
+    "date": "2026-12-16"
+   }
+  ],
+  "2026-12-20": [
+   {
+    "title": "AI's \"beat China\" doctrine is starting to crack as the U.S. lead widens",
+    "source": "Axios",
+    "lean": "lean left",
+    "rated": "AllSides",
+    "link": "https://www.axios.com/2026/12/16/china-ai-race-superintelligence-safety",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "Russia and Ukraine say they've exchanged 500 prisoners from each side",
+    "source": "NPR",
+    "lean": "lean left",
+    "rated": "AllSides",
+    "link": "https://www.npr.org/2026/12/16/nx-s1-6080847/russia-ukraine-prisoner-swap",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "Grand jury refused to indict ex-FBI chief Comey in classified leak case, prosecutor says",
+    "source": "Washington Times",
+    "lean": "lean right",
+    "rated": "AllSides",
+    "link": "https://www.washingtontimes.com/news/2026/dec/15/prosecutor-says-grand-jury-refused-indict-ex-fbi-chief-comey/",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "The Hidden Infrastructure That Powers the Globe",
+    "source": "The Nation",
+    "lean": "left",
+    "rated": "AllSides",
+    "link": "https://www.thenation.com/article/society/samanth-subramanian-web-beneath-the-waves-subsea-cables/",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "Wisconsin diver searching for trash discovers 1,000-year-old dugout canoe on lake bottom",
+    "source": "Fox News",
+    "lean": "right",
+    "rated": "AllSides",
+    "link": "https://www.foxnews.com/travel/wisconsin-diver-searching-trash-discovers-1000-year-old-dugout-canoe-lake-bottom",
+    "date": "2026-12-16"
+   }
+  ],
+  "2026-12-21": [
+   {
+    "title": "The ‘Lunar Economy’ Should Be Built on Value, Not Spending",
+    "source": "National Review",
+    "lean": "lean right",
+    "rated": "AllSides",
+    "link": "https://www.nationalreview.com/article/the-lunar-economy-should-be-built-on-value-not-spending",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "Does China still control Tiktok's algorithm in the U.S.?",
+    "source": "CBS News",
+    "lean": "lean left",
+    "rated": "AllSides",
+    "link": "https://www.cbsnews.com/video/does-china-still-control-tiktoks-algorithm/",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "Should Rubio speak out more plainly on Russia?",
+    "source": "Washington Examiner",
+    "lean": "lean right",
+    "rated": "AllSides",
+    "link": "https://www.washingtonexaminer.com/op-eds/4835314/should-rubio-speak-out-more-plainly-on-russia/",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "ChatGPT helped a man fight Airbnb. But his use of AI could cost him.",
+    "source": "Ars Technica",
+    "lean": "center",
+    "rated": "Media Bias/Fact Check",
+    "link": "https://arstechnica.com/tech-policy/2026/12/his-lawyer-is-chatgpt-when-can-he-show-it-confidential-evidence/",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "California police recover over $200M in stolen Nvidia chips, charge two men",
+    "source": "Fox Business",
+    "lean": "lean right",
+    "rated": "Media Bias/Fact Check",
+    "link": "https://www.foxbusiness.com/fox-news-tech/california-police-recover-200m-stolen-nvidia-chips-charge-two-men",
+    "date": "2026-12-16"
+   }
+  ],
+  "2026-12-22": [
+   {
+    "title": "ICE arrested man at green card appointment, then released him three hours away",
+    "source": "NewsNation",
+    "lean": "center",
+    "rated": "AllSides",
+    "link": "https://www.newsnationnow.com/us-news/immigration/ca-couple-migrants-ice-arrest-detention/",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "Trump says U.S. will discuss AI 'guardrails' with China",
+    "source": "Los Angeles Times",
+    "lean": "lean left",
+    "rated": "AllSides",
+    "link": "https://www.latimes.com/politics/story/2026-12-15/trump-says-u-s-will-discuss-ai-guardrails-with-china",
+    "date": "2026-12-15"
+   },
+   {
+    "title": "Abu Dhabi steps up its ambitions in digital finance",
+    "source": "Fortune",
+    "lean": "lean right",
+    "rated": "Media Bias/Fact Check",
+    "link": "https://fortune.com/2026/12/16/abu-dhabi-steps-up-its-ambitions-in-digital-finance/",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "Gov. Josh Shapiro backs federal school-choice tax credit that could benefit Jewish schools",
+    "source": "The Forward",
+    "lean": "lean left",
+    "rated": "Media Bias/Fact Check",
+    "link": "https://forward.com/fast-forward/868812/gov-josh-shapiro-backs-federal-school-choice-tax-credit-that-could-benefit-jewish-schools/",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "Texas lawmakers beg Trump for \"Operation Warp Speed approach\" to screwworm surge",
+    "source": "Ars Technica",
+    "lean": "center",
+    "rated": "Media Bias/Fact Check",
+    "link": "https://arstechnica.com/health/2026/12/texas-lawmakers-beg-trump-for-operation-warp-speed-approach-to-screwworm-surge/",
+    "date": "2026-12-15"
+   }
+  ],
+  "2026-12-23": [
+   {
+    "title": "Meloni comes face to face with Trump months after his brutal ‘restraining order’ jab",
+    "source": "Fox News",
+    "lean": "right",
+    "rated": "AllSides",
+    "link": "https://www.foxnews.com/politics/meloni-face-to-face-trump-months-after-brutal-restraining-order-jab",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "The Dismissed Espionage Act Charges Against James Comey Stemmed From Trump's Personal Vendetta",
+    "source": "Reason",
+    "lean": "lean right",
+    "rated": "Media Bias/Fact Check",
+    "link": "https://reason.com/2026/12/16/the-dismissed-espionage-act-charges-against-james-comey-stemmed-from-trumps-personal-vendetta/",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "Hedge Funds in 24/7 Markets Race to Unlock New Trading Profits",
+    "source": "Bloomberg",
+    "lean": "lean left",
+    "rated": "Media Bias/Fact Check",
+    "link": "https://www.bloomberg.com/news/articles/2026-12-16/hedge-funds-in-24-7-markets-find-no-easy-path-to-rich-returns",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "China’s share of global manufacturing 'deeply concerning,' US industry leader warns",
+    "source": "Fox Business",
+    "lean": "lean right",
+    "rated": "Media Bias/Fact Check",
+    "link": "https://www.foxbusiness.com/economy/chinas-share-global-manufacturing-deeply-concerning-us-industry-leader-warns",
+    "date": "2026-12-15"
+   },
+   {
+    "title": "Why Europe’s protected areas are increasingly at risk of wildfire",
+    "source": "The Guardian",
+    "lean": "left",
+    "rated": "AllSides",
+    "link": "https://www.theguardian.com/world/2026/dec/16/europe-conservation-protected-areas-wildfire-risk",
+    "date": "2026-12-16"
+   }
+  ],
+  "2026-12-24": [
+   {
+    "title": "Zelensky says he'd be willing to step down if it would end war",
+    "source": "The Hill",
+    "lean": "center",
+    "rated": "AllSides",
+    "link": "https://thehill.com/policy/international/6284038-volodymyr-zelensky-russia-ukraine-war-elections-step-down/",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "Republicans Just Blinked on SNAP Cuts",
+    "source": "Mother Jones",
+    "lean": "left",
+    "rated": "AllSides",
+    "link": "https://www.motherjones.com/politics/2026/12/republicans-just-blinked-on-snap-cuts/",
+    "date": "2026-12-15"
+   },
+   {
+    "title": "Nvidia Suspends Shipments to China of Four U.S. Approved AI Chip Models",
+    "source": "American Greatness",
+    "lean": "right",
+    "rated": "AllSides",
+    "link": "https://amgreatness.com/2026/12/16/nvidia-suspends-shipments-to-china-of-four-us-approved-ai-chip-models/",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "Americans say the country is ready for a female president. Few appear to be running in 2028.",
+    "source": "Politico",
+    "lean": "lean left",
+    "rated": "Media Bias/Fact Check",
+    "link": "https://www.politico.com/news/2026/12/16/poll-woman-president-2028-democrats-01213480",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "Disney couple’s laughable excuse for launching fundraiser to fund vacation to theme park",
+    "source": "New York Post",
+    "lean": "right",
+    "rated": "AllSides",
+    "link": "https://nypost.com/2026/12/16/us-news/disney-couples-laughable-excuse-for-launching-fundraiser-to-fund-vacation-to-theme-park/",
+    "date": "2026-12-16"
+   }
+  ],
+  "2026-12-25": [
+   {
+    "title": "G20 takeaways: AI anxiety, Putin's virtual return, Trump-branded diplomacy, rekindled Xi bromance",
+    "source": "Washington Times",
+    "lean": "lean right",
+    "rated": "AllSides",
+    "link": "https://www.washingtontimes.com/news/2026/dec/16/g20-takeaways-trump-branded-diplomacy-rekindled-xi-bromance-putins/",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "Investors hunt for bonds poised to benefit from 2027 rate cuts",
+    "source": "Financial Times",
+    "lean": "center",
+    "rated": "Media Bias/Fact Check",
+    "link": "https://www.ft.com/content/0f3f155a-5055-476a-a3db-350149d33a6c?syn-25a6b1a6=1",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "The U.S. Takeover of Cuba’s Economy Has Already Begun",
+    "source": "New York Times",
+    "lean": "lean left",
+    "rated": "AllSides",
+    "link": "https://www.nytimes.com/2026/12/16/world/americas/cuba-economy-us-takeover.html",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "Let’s Prepare for an AI Disaster Before One Happens",
+    "source": "The Dispatch",
+    "lean": "lean right",
+    "rated": "AllSides",
+    "link": "https://thedispatch.com/article/artificial-intelligence-risks-three-mile-island/",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "Veteran warns hemp ban could fuel addiction, black market",
+    "source": "NewsNation",
+    "lean": "center",
+    "rated": "AllSides",
+    "link": "https://www.newsnationnow.com/jesse-weber-live/veteran-warns-hemp-ban-fuel-addiction/",
+    "date": "2026-12-16"
+   }
+  ],
+  "2026-12-26": [
+   {
+    "title": "Bonus scrooges: Holiday payouts shrink amid a tougher job market",
+    "source": "Axios",
+    "lean": "lean left",
+    "rated": "AllSides",
+    "link": "https://www.axios.com/2026/12/16/holiday-bonus-christmas-pay",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "Argentina’s Milei rejects AI regulation at G20, backs Trump’s stance",
+    "source": "Al Jazeera",
+    "lean": "lean left",
+    "rated": "AllSides",
+    "link": "https://www.aljazeera.com/video/newsfeed/2026/12/16/argentinas-milei-rejects-ai-regulation-at-g20-backs-trumps-stance?traffic_source=rss",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "Trump, Mamdani, and the stench of bipartisan corruption",
+    "source": "Washington Examiner",
+    "lean": "lean right",
+    "rated": "AllSides",
+    "link": "https://www.washingtonexaminer.com/opinion/columnists/4835393/trump-mamdani-stench-bipartisan-corruption/",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "China says Trump and Xi agreed to ‘co-operate’ on chips",
+    "source": "Financial Times",
+    "lean": "center",
+    "rated": "Media Bias/Fact Check",
+    "link": "https://www.ft.com/content/4dde5305-3c91-4275-b672-f2de32cfc536?syn-25a6b1a6=1",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "NASA administrator says new telescope is just the beginning of new age of exploration",
+    "source": "Fox News",
+    "lean": "right",
+    "rated": "AllSides",
+    "link": "https://www.foxnews.com/media/nasa-administrator-says-new-telescope-just-beginning-new-age-exploration",
+    "date": "2026-12-16"
+   }
+  ],
+  "2026-12-27": [
+   {
+    "title": "Judge Finds Ex-Agency Head In NYC Mayor’s Office Guilty Of Bribery",
+    "source": "Hot Air",
+    "lean": "right",
+    "rated": "AllSides",
+    "link": "https://hotair.com/headlines/2026/12/16/judge-finds-ex-agency-head-in-nyc-mayors-office-guilty-of-bribery-n3821947",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "Meta’s Big Data Center Push Is Off to a Rocky Start",
+    "source": "Wired",
+    "lean": "lean left",
+    "rated": "Media Bias/Fact Check",
+    "link": "https://www.wired.com/story/meta-is-struggling-to-meet-its-own-data-center-targets/",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "Even Senate Republicans don’t know how Thune will clear his year-end logjam",
+    "source": "The Hill",
+    "lean": "center",
+    "rated": "AllSides",
+    "link": "https://thehill.com/homenews/senate/6283501-senate-faces-tight-legislative-deadline/",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "Ohio and New York Lead State Coalition Suing Trump Administration Over Prediction Market Regulation.",
+    "source": "Reason",
+    "lean": "lean right",
+    "rated": "Media Bias/Fact Check",
+    "link": "https://reason.com/2026/12/15/ohio-and-new-york-lead-state-coalition-suing-trump-administration-over-prediction-market-regulation/",
+    "date": "2026-12-15"
+   },
+   {
+    "title": "Can the abundance movement make childcare cheaper?",
+    "source": "Vox",
+    "lean": "left",
+    "rated": "AllSides",
+    "link": "https://www.vox.com/policy/514414/abundance-children-daycare-childcare-democrats-bipartisan-regulation",
+    "date": "2026-12-16"
+   }
+  ],
+  "2026-12-28": [
+   {
+    "title": "Supreme Court lets stand Texas, Louisiana laws on Ten Commandments in public schools",
+    "source": "Washington Post",
+    "lean": "lean left",
+    "rated": "AllSides",
+    "link": "https://www.washingtonpost.com/politics/2026/12/14/supreme-court-declines-challenge-ten-commandments-classrooms/",
+    "date": "2026-12-14"
+   },
+   {
+    "title": "Why America’s AI advantage over China could suddenly be at risk",
+    "source": "Fox Business",
+    "lean": "lean right",
+    "rated": "Media Bias/Fact Check",
+    "link": "https://www.foxbusiness.com/technology/why-americas-ai-advantage-over-china-could-suddenly-risk",
+    "date": "2026-12-15"
+   },
+   {
+    "title": "‘The pure Trump show’: US rebuffs Ukraine in fractious G20 summit",
+    "source": "Financial Times",
+    "lean": "center",
+    "rated": "Media Bias/Fact Check",
+    "link": "https://www.ft.com/content/a48e3ec1-2ed8-470f-9516-ae628b0fdf6c?syn-25a6b1a6=1",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "Burnham unsure if UK should rejoin EU given unpredictable change in Europe",
+    "source": "The Guardian",
+    "lean": "left",
+    "rated": "AllSides",
+    "link": "https://www.theguardian.com/politics/2026/dec/16/andy-burnham-unsure-uk-rejoin-eu-europe-brexit",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "House’s Attempt To Advance Major Defense Bill Fails",
+    "source": "Daily Caller",
+    "lean": "lean right",
+    "rated": "AllSides",
+    "link": "https://dailycaller.com/2026/12/15/rule-vote-ndaa-fails-four-republicans",
+    "date": "2026-12-15"
+   }
+  ],
+  "2026-12-29": [
+   {
+    "title": "The China paradox: America can’t afford to lose or to walk away",
+    "source": "The Blaze",
+    "lean": "right",
+    "rated": "AllSides",
+    "link": "https://www.theblaze.com/columns/opinion/the-china-paradox-america-cant-afford-to-lose-or-to-walk-away",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "Are Jewish Voters Moving to the Right?",
+    "source": "The Nation",
+    "lean": "left",
+    "rated": "AllSides",
+    "link": "https://www.thenation.com/article/society/jewish-vote-midterm-elections/",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "Goldman introduces bill to require greater reporting of foreign gifts to universities",
+    "source": "Jewish Insider",
+    "lean": "center",
+    "rated": "AllSides",
+    "link": "https://jewishinsider.com/2026/12/dan-goldman-bill-foreign-gifts-reporting-universities/",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "McKinsey senior partners: CEOs are underplaying AI’s biggest prize: profitable growth",
+    "source": "Fortune",
+    "lean": "lean right",
+    "rated": "Media Bias/Fact Check",
+    "link": "https://fortune.com/2026/12/16/ceos-ai-growth-not-efficiency-mckinsey-reis-freundt/",
+    "date": "2026-12-16"
+   },
+   {
+    "title": "Senate panel seeks years' worth of intel on tech diversion to China",
+    "source": "CBS News",
+    "lean": "lean left",
+    "rated": "AllSides",
+    "link": "https://www.cbsnews.com/news/senate-intelligence-tech-chip-diversion-china/",
+    "date": "2026-12-16"
+   }
+  ]
+ }
+}

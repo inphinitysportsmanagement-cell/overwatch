@@ -38,6 +38,10 @@
     {
       "source": "/israel",
       "destination": "/index.html"
+    },
+    {
+      "source": "/guess",
+      "destination": "/guess.html"
     }
   ],
   "redirects": [
