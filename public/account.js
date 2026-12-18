@@ -39,7 +39,7 @@ const css = `
 `;
 
 const COPY = {
-  signin: { h: 'Sign in', sub: 'Welcome back to JNMC.', btn: 'Sign in', pass: true },
+  signin: { h: 'Sign in', sub: 'Welcome back to JNMC, the Joint Network for Media Correctness.', btn: 'Sign in', pass: true },
   signup: { h: 'Create your account', sub: 'Free. Takes ten seconds.', btn: 'Create account', pass: true },
   reset:  { h: 'Reset password', sub: "Enter your email and we'll send you a link to choose a new password.", btn: 'Send reset link', pass: false },
   newpass:{ h: 'Choose a new password', sub: 'Pick a new password for your account.', btn: 'Save password', pass: true, noEmail: true },
@@ -94,7 +94,7 @@ async function submit(e) {
     } else if (mode === 'signup') {
       const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin } });
       if (error) throw error;
-      if (data.session) { closeModal(); toast('Welcome to JNMC'); }
+      if (data.session) { closeModal(); toast('Welcome to JNMC, the Joint Network for Media Correctness'); }
       else if (data.user && !data.user.identities?.length) say('That email already has an account. Try signing in.', true);
       else say(`Almost done: we sent a confirmation link to ${email}. Click it to finish signing up.`);
     } else if (mode === 'reset') {

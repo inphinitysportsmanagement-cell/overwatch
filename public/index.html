@@ -6,8 +6,11 @@
 <script>try { document.documentElement.dataset.theme = localStorage.getItem('ow.theme') || 'light'; } catch { document.documentElement.dataset.theme = 'light'; }
 // /israel is the same app in Israel mode: Israel stories only, "Israel" nameplate, dark blue.
 window.ISRAEL = /^\/israel$/.test(location.pathname);
-if (ISRAEL) { document.documentElement.classList.add('il'); document.title = 'Israel · JNMC'; }</script>
-<title>JNMC</title>
+if (ISRAEL) { document.documentElement.classList.add('il'); document.title = 'Israel · JNMC · Joint Network for Media Correctness'; }</script>
+<title>JNMC · Joint Network for Media Correctness</title>
+<meta name="description" content="JNMC, the Joint Network for Media Correctness: every side of the news on one page, from far left to far right.">
+<meta property="og:site_name" content="JNMC · Joint Network for Media Correctness">
+<meta property="og:title" content="JNMC · Joint Network for Media Correctness">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <!-- Visitor counts: Vercel Web Analytics (free on Hobby, no cookies). See vercel.com → jnmc → Analytics. -->
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
@@ -444,7 +447,7 @@ if (ISRAEL) { document.documentElement.classList.add('il'); document.title = 'Is
   @media (max-width: 760px) {
     .es-feature { grid-template-columns: 1fr; }
     .edition { padding: 8px 0; }
-    .mast-motto { display: none; }
+    .mast-motto { font-size: 11.5px; padding-bottom: 6px; }
     .es-h h2 { font-size: 22px; }
   }
   /* pop-outs */
@@ -725,10 +728,11 @@ if (ISRAEL) { document.documentElement.classList.add('il'); document.title = 'Is
 <header class="masthead">
   <div class="wrap mast">
     <div class="mast-side mast-l"><span id="today"></span><span class="next" id="next"></span></div>
-    <a class="nameplate" href="./" aria-label="JNMC home">JNMC</a>
+    <a class="nameplate" href="./" aria-label="JNMC, Joint Network for Media Correctness, home">JNMC</a>
     <div class="mast-side mast-r" id="mastR"><span id="navIsrael"></span><a href="/guess">Play</a><a href="/about.html">About</a><button data-feedback>Feedback</button><div class="acct-wrap" id="acctSlot"></div>
       <div class="theme-sw" role="group" aria-label="Colour mode"><button data-theme-set="light" title="Light">☀</button><button data-theme-set="grey" title="Grey">◐</button><button data-theme-set="dark" title="Dark">☾</button></div></div>
   </div>
+  <div class="mast-motto">Joint Network for Media Correctness</div>
 </header>
 <div class="navrow"><div class="wrap navwrap"><nav class="desks" id="desks" aria-label="Sections"></nav></div></div>
 
@@ -751,7 +755,7 @@ if (ISRAEL) { document.documentElement.classList.add('il'); document.title = 'Is
 
 <footer>
   <div class="wrap">
-    <div class="brand"><span class="wm"><b>JNMC</b></span></div>
+    <div class="brand"><span class="wm"><b>JNMC</b><small>Joint Network for Media Correctness</small></span></div>
     <div id="built"></div>
     <div class="srcs" id="srcs"></div>
     <p>Outlet ratings come from AllSides, or Media Bias/Fact Check where AllSides has none. Every Side notes are written by AI from headlines and summaries only. Always read the originals. <a href="/about.html" style="text-decoration:underline">About</a> · <a href="privacy.html" style="text-decoration:underline">Privacy</a></p>
@@ -1706,6 +1710,8 @@ async function drawCard(c) {
   ctx.fillText('JNMC', tx, P - 4); const w = ctx.measureText('JNMC   ').width;
   ctx.font = '700 24px Inter'; ctx.fillStyle = '#c8102e';
   ctx.fillText('EVERY SIDE', tx + w, P + 2);
+  ctx.font = '600 20px Inter'; ctx.fillStyle = '#6b7280';
+  ctx.fillText('JOINT NETWORK FOR MEDIA CORRECTNESS', tx, P + 40);
   let y = P + 72;
 
   ctx.font = '900 54px Inter'; ctx.fillStyle = '#15171a';
